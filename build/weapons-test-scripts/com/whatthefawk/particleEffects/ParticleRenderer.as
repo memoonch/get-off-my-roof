@@ -22,7 +22,6 @@ package com.whatthefawk.particleEffects
    public class ParticleRenderer extends BitmapRenderer
    {
       
-      private static var s_qaLabel:flash.text.TextField;
       private var m_vectorLayer:Sprite;
       private var m_vectorPools:Object = {};
       private var m_vectorUsed:Object = {};
@@ -121,7 +120,7 @@ package com.whatthefawk.particleEffects
          var imageName:String = getQualifiedClassName(param1.image);
          var isDot:Boolean = imageName == "org.flintparticles.common.displayObjects::RadialDot";
          var isVector:Boolean = isDot || imageName == "particle_pigeon_feather_1" || imageName == "particle_sparkle_1" || imageName == "com.getoffmyroof.assets::Assets_WATER_PARTICLE" || imageName == "com.getoffmyroof.assets::Assets_EXPLOSION_PARTICLE" || imageName == "com.getoffmyroof.assets::Assets_VINYL_RECORD_PARTICLE";
-         if(isVector && int(com.whatthefawk.screens.Root.root.loaderInfo.parameters.qaWeapon) != 1)
+         if(isVector)
          {
             if(this.m_vectorLayer == null)
             {
@@ -202,41 +201,6 @@ package com.whatthefawk.particleEffects
          {
             var vectors:Array = this.m_vectorPools[key];
             for(var index:int=int(this.m_vectorUsed[key]);index<vectors.length;index++)vectors[index].visible = false;
-         }
-         var count:int = 0;
-         var records:int = 0;
-         var splats:int = 0;
-         var sparkles:int = 0;
-         var minX:Number = 10000;
-         var maxX:Number = -10000;
-         for each(var particle:Particle2D in param1)
-         {
-            var qaKind:String = getQualifiedClassName(particle.image);
-            if(qaKind == "com.getoffmyroof.assets::Assets_VINYL_RECORD_PARTICLE" || qaKind == "org.flintparticles.common.displayObjects::RadialDot" || qaKind == "particle_sparkle_1")
-            {
-               count++;
-               if(qaKind == "com.getoffmyroof.assets::Assets_VINYL_RECORD_PARTICLE")records++;
-               if(qaKind == "org.flintparticles.common.displayObjects::RadialDot")splats++;
-               if(qaKind == "particle_sparkle_1")sparkles++;
-               minX = Math.min(minX,particle.x);
-               maxX = Math.max(maxX,particle.x);
-            }
-         }
-         if(count > 0)
-         {
-            if(s_qaLabel == null)
-            {
-               s_qaLabel = new flash.text.TextField();
-               s_qaLabel.defaultTextFormat = new flash.text.TextFormat("_sans",12,0xA5F3B4,true);
-               s_qaLabel.width = 730;
-               s_qaLabel.height = 22;
-               s_qaLabel.x = 8;
-               s_qaLabel.y = 34;
-               s_qaLabel.background = true;
-               s_qaLabel.backgroundColor = 0x161B22;
-               com.whatthefawk.screens.Root.stage.addChild(s_qaLabel);
-            }
-            s_qaLabel.text = (int(com.whatthefawk.screens.Root.root.loaderInfo.parameters.qaWeapon) == 1 ? "ORIGINAL bitmap" : "SHARPER original vectors") + " | live " + count + " | record " + records + " splat " + splats + " wipe " + sparkles;
          }
          _bitmapData.unlock();
       }

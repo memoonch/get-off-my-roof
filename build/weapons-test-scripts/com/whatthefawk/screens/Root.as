@@ -9,6 +9,7 @@ package com.whatthefawk.screens
    import flash.text.TextField;
    import flash.text.TextFormat;
    import flash.utils.getTimer;
+   import flash.utils.getQualifiedClassName;
    
    public class Root extends AScreen
    {
@@ -95,7 +96,9 @@ package com.whatthefawk.screens
          this.m_fpsCounter.x = 8;
          this.m_fpsCounter.y = 8;
          this.m_fpsCounter.background = true;
-         this.m_fpsCounter.backgroundColor = 0x161B22;
+         this.m_fpsCounter.backgroundColor = 0x43280F;
+         this.m_fpsCounter.border = true;
+         this.m_fpsCounter.borderColor = 0xDCA15A;
          this.m_fpsCounter.selectable = false;
          this.m_fpsCounter.mouseEnabled = false;
          this.m_fpsCounter.text = "FPS: -- / 30";
@@ -110,6 +113,8 @@ package com.whatthefawk.screens
 
       private function onFpsFrame(param1:Event) : void
       {
+         var isMenu:Boolean=this.currentScreen!=null && getQualifiedClassName(this.currentScreen)=="com.getoffmyroof.screens::MainScreen";
+         this.m_fpsCounter.x=isMenu?818:8;this.m_fpsCounter.y=isMenu?500:8;
          ++this.m_fpsFrames;
          var now:int = getTimer();
          var elapsed:int = now - this.m_fpsWindowStart;

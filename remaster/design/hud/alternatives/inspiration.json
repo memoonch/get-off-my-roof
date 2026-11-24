@@ -1,0 +1,8 @@
+{
+  "status": "visual references only; no game changes",
+  "A": {"direction":"Garden utility cards","inspiration":"Plants vs. Zombies","source":"https://www.ea.com/games/plants-vs-zombies/plants-vs-zombies","screenshot":"https://www.mobygames.com/game/40621/plants-vs-zombies/screenshots/windows/368048/"},
+  "B": {"direction":"Compact tactical","inspiration":"Kingdom Rush","source":"https://play.kingdomrush.com/kingdom-rush-presskit","screenshot":"https://www.mobygames.com/game/54588/kingdom-rush/screenshots/browser/545935/"},
+  "C": {"direction":"Clean blue arcade","inspiration":"Bloons TD 6","source":"https://store.steampowered.com/app/960090/Bloons_TD_6/"},
+  "D": {"direction":"Minimal classic Flash","inspiration":"Defend Your Castle","source":"https://store.steampowered.com/app/708710/Defend_Your_Castle/"},
+  "note":"Interpretations of layout and visual hierarchy, not replicas of source-game artwork."
+}

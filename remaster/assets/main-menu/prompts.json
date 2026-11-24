@@ -1,0 +1,17 @@
+{
+  "generator": "Built-in imagegen",
+  "prompts": [
+    {
+      "name": "background",
+      "prompt": "Edit target is the approved game main menu mockup. Create ONLY its clean illustrated background as a standalone 16:9 landscape asset. Remove the whole title/logo in upper left, remove the entire right wood menu panel and all buttons/icons/text, remove the foreground homeowner and newspaper, remove Mute. Reconstruct continuous sky, garden and house behind removed objects. Keep the orange two-storey house and three expressive gray pigeons on the terracotta roof, antenna, blue windows, low brick garden wall, hedge, grass and path in precisely the same polished cartoon style and relative placements as the approved image. Reserve clear sky in upper left for a separate title; retain house mainly in center-left, roof peak around 48 percent across and 28 percent down. Right third can contain plain continued scenery because a separate wood menu will overlay it. No character, no lettering, no buttons, no panels, no UI, no watermark. Full-bleed opaque 16:9 clean background."
+    },
+    {
+      "name": "homeowner",
+      "prompt": "Edit target is the approved main menu reference. Extract/recreate ONLY the foreground bald stocky grumpy homeowner holding his rolled newspaper raised, including his whole head, body, trousers, boots and newspaper. Preserve his exact three-quarter pose, green long-sleeve shirt, brown trousers, warm skin, gray temple hair, annoyed half-lidded expression and bold cartoon contours from the reference. Single character, full body with feet visible. Remove all background, house, pigeons, title, UI, buttons, motion marks and ground shadow. Actual transparent background. Center character with small transparent safety padding; no text or extra objects. Production high-quality separate menu character sprite."
+    },
+    {
+      "name": "title",
+      "prompt": "Edit target is the approved main menu reference. Extract/recreate ONLY its large illustrated title logo as one transparent asset: small orange tiled roof above exact bold dark brown rounded lettering 'GET OFF' on line one and 'MY ROOF!' on line two, with the same warm cream outline around the title silhouette. Match the approved lettering and compact two-line layout closely. Keep the little roof and chimney integrated above the text. No background, no house scene, no character, no pigeons, no buttons, no other wording. Actual transparent background, no drop shadow outside the cream silhouette. Landscape aspect around 1.65:1, complete logo contained with small safety padding. Crisp polished cartoon title asset."
+    }
+  ]
+}

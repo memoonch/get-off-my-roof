@@ -104,6 +104,39 @@ ${bursts}
             }`);
  fs.writeFileSync(folder+name,game);
 }
+if(process.env.HUD_QA === '1'){
+ let game=fs.readFileSync(folder+name,'utf8');
+ game=game.replace('         this.m_playerController.hasSeenTutorial = true;','         this.m_playerController.equipment.equip("VinylRecord","projectile_2");\n         this.m_playerController.hasSeenTutorial = true;');
+ game=game.replace(/            var qaOld:int[\s\S]*?TweenMax.delayedCall\(0.12,this.m_player.deactivateSecondaryWeapon\);\s*}/,`            var previousTime:int = this.qaTime;
+            this.qaTime += param1;
+            if(previousTime < 4000 && this.qaTime >= 4000)this.m_player.lifeSystem.modifyLife(-2);
+            if(previousTime < 5000 && this.qaTime >= 5000)this.m_rewardSystem.pigeonKilled(125,"Pigeon",this.m_player.currentPos);
+            if(previousTime < 6000 && this.qaTime >= 6000)this.m_rewardSystem.pigeonKilled(125,"Pigeon",this.m_player.currentPos);
+            if(previousTime < 7000 && this.qaTime >= 7000)this.m_player.useWetnap();
+            if(previousTime < 10000 && this.qaTime >= 10000)this.m_player.secondaryWeaponSystem.switchCurrentWeapon(2);
+            if(previousTime < 16000 && this.qaTime >= 16000)this.m_player.secondaryWeaponSystem.switchCurrentWeapon(1);`);
+ fs.writeFileSync(folder+name,game);
+}
+if(process.env.RESULTS_QA === '1' || process.env.RESULTS_QA === 'failure'){
+ let game=fs.readFileSync(folder+name,'utf8');
+ game=game.replace(/            var qaOld:int[\s\S]*?TweenMax.delayedCall\(0.12,this.m_player.deactivateSecondaryWeapon\);\s*}/,`            var previousTime:int = this.qaTime;
+            this.qaTime += param1;
+            if(previousTime < 3000 && this.qaTime >= 3000)this.${process.env.RESULTS_QA==='failure'?'onPlayerDead':'onLevelComplete'}();`);
+ fs.writeFileSync(folder+name,game);
+}
+if(process.env.HOVER_QA === '1'){
+ const levelPath=folder+'/com/getoffmyroof/screens/LevelSelectScreen.as';
+ let level=fs.readFileSync(levelPath,'utf8');
+ level=level.replace('         this.initLevelButtons(this.m_levelButtonParams);',`         this.initLevelButtons(this.m_levelButtonParams);
+         for each(var testButton:GameLevelButton in this.m_levelButtons){testButton.dispatchEvent(new MouseEvent(MouseEvent.ROLL_OVER));testButton.dispatchEvent(new MouseEvent(MouseEvent.ROLL_OUT));}
+         var self:LevelSelectScreen=this;
+         TweenMax.delayedCall(2,function():void{
+            var visibleCount:int=0;
+            for each(var checked:GameLevelButton in self.m_levelButtons)if(checked.visible && checked.alpha>=0.999)visibleCount++;
+            var result:TextField=new TextField();result.defaultTextFormat=new TextFormat("Roof HUD",12,0xFFFFFF,true);result.embedFonts=true;result.width=400;result.height=22;result.x=230;result.y=461;result.text="HOVER QA: "+visibleCount+" / 25 cards fully opaque";self.addChild(result);
+         });`);
+ fs.writeFileSync(levelPath,level);
+}
 const result=spawnSync('java',['-jar',process.env.FFDEC_JAR||'C:/Program Files (x86)/FFDec/ffdec.jar','-onerror','abort','-importScript','build/weapons-qa-input.swf','build/weapons-qa.swf',folder],{encoding:'utf8'});
 fs.writeFileSync('docs/weapons-qa-build.log',(result.stdout||'')+(result.stderr||''));
 if(result.error||result.status!==0)throw result.error||Error('Weapon QA compilation failed');

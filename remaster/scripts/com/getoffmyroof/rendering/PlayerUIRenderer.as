@@ -23,10 +23,36 @@ package com.getoffmyroof.rendering
    import flash.display.Sprite;
    import flash.events.Event;
    import flash.utils.getDefinitionByName;
+   import flash.text.TextField;
+   import flash.text.TextFormat;
+   import flash.geom.Rectangle;
+   import flash.geom.Point;
+   import flash.geom.Matrix;
+   import flash.display.GradientType;
+   import flash.text.AntiAliasType;
+   import flash.text.GridFitType;
+   import flash.display.Bitmap;
+   import flash.display.BitmapData;
+   import flash.display.Loader;
+   import flash.utils.ByteArray;
+   import flash.filters.ColorMatrixFilter;
    
    public class PlayerUIRenderer extends ARenderer
    {
       
+      private static var data:Array = [null,null,null,null];
+      private static var loaders:Array = [];
+      private static var started:Boolean = false;
+      private static var iconsStarted:Boolean = false;
+      private static var iconFrames:Array = [];
+      private var m_hud:Sprite;
+      private var m_hearts:Array = [];
+      private var m_napkins:Array = [];
+      private var m_statValues:Array = [];
+      private var m_slots:Array = [];
+      private var m_selectedSlot:int = 1;
+      private var m_meleeWell:Sprite;
+      private var m_comboClip:MovieClip;
       public var m_playerInfo:MovieClip;
       
       public var m_playerUI:PlayerUI;
@@ -64,6 +90,7 @@ package com.getoffmyroof.rendering
          _loc5_.addEventListener(PlayerEvent.USE_WETNAP,this.onUseWetnap,false,0,true);
          _loc6_.addEventListener(WeaponSystemEvent.SWITCH_WEAPON,this.onSwitchPrimaryWeapon,false,0,true);
          _loc7_.addEventListener(WeaponSystemEvent.SWITCH_WEAPON,this.onSwitchSecondaryWeapon,false,0,true);
+         this.createHud();
       }
       
       private function updateHighCombo() : void
@@ -82,11 +109,13 @@ package com.getoffmyroof.rendering
          this.m_playerInfo.projectile_5.gotoAndStop(1);
          this.m_playerInfo.projectile_6.gotoAndStop(1);
          _loc3_.gotoAndStop(2);
+         this.m_selectedSlot = _loc2_;
+         this.refreshSelection();
       }
       
       private function updateCombo() : void
       {
-         var _loc1_:MovieClip = this.m_playerUIMovieClip.ui_combo;
+         var _loc1_:MovieClip = this.m_comboClip;
          var _loc2_:RewardSystem = this.m_playerUI.rewardSystem;
          var _loc3_:Number = (_loc2_.timePassed - _loc2_.timeOfLastKill) / _loc2_.comboDelay;
          if(_loc3_ <= 1 && _loc2_.currentCombo > 0)
@@ -109,10 +138,18 @@ package com.getoffmyroof.rendering
          this.updateCombo();
          this.updateTime();
          this.updateWave();
+         if(this.m_hud != null)
+         {
+            this.setValue(0,this.m_playerUI.levelCurrentWave + " / " + this.m_playerUI.levelNumWaves);
+            this.setValue(1,TimeUtil.formatTime(this.m_playerUI.levelTime));
+            this.setValue(2,String(this.m_playerUI.levelPoints));
+            this.setValue(3,String(this.m_playerUI.levelHighCombo));
+         }
       }
       
       public function onSwitchPrimaryWeapon(param1:WeaponSystemEvent) : void
       {
+         this.refreshMelee();
       }
       
       private function updatePoints() : void
@@ -188,6 +225,8 @@ package com.getoffmyroof.rendering
             _loc9_.gotoAndStop(_loc10_);
             _loc6_++;
          }
+         for(var heart:int=0;heart<this.m_hearts.length;heart++)this.setStatusIcon(this.m_hearts[heart],heart<_loc1_);
+         for(var nap:int=0;nap<this.m_napkins.length;nap++)this.setStatusIcon(this.m_napkins[nap],nap<_loc4_);
          this.m_playerFace.gotoAndStop(_loc1_);
       }
       
@@ -209,6 +248,13 @@ package com.getoffmyroof.rendering
       
       override public function dispose() : void
       {
+         if(this.m_hud != null && this.m_hud.parent != null)this.m_hud.parent.removeChild(this.m_hud);
+         this.m_hud = null;
+         this.m_slots = [];
+         this.m_hearts = [];this.m_napkins = [];
+         this.m_statValues = [];
+         this.m_meleeWell = null;
+         this.m_comboClip = null;
          super.dispose();
          var _loc1_:Player = this.m_playerController.player;
          var _loc2_:WeaponSystem = _loc1_.primaryWeaponSystem;
@@ -247,6 +293,194 @@ package com.getoffmyroof.rendering
          return null;
       }
       
+
+      private static function loadImage(type:int,encoded:String) : void
+      {
+         var bytes:ByteArray=new ByteArray();
+         var alphabet:String="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+         var value:uint=0;var count:int=0;
+         for(var i:int=0;i<encoded.length;i++)
+         {
+            var digit:int=alphabet.indexOf(encoded.charAt(i));
+            if(digit<0)continue;
+            value=(value<<6)|digit;count+=6;
+            if(count>=8){count-=8;bytes.writeByte((value>>count)&255);}
+         }
+         bytes.position=0;
+         var loader:Loader=new Loader();loaders[type]=loader;
+         loader.contentLoaderInfo.addEventListener(Event.COMPLETE,function(event:Event):void
+         {
+            data[type]=Bitmap(loader.content).bitmapData.clone();
+            loader.unload();loaders[type]=null;
+         });
+         loader.loadBytes(bytes);
+      }
+
+      private function makeStatusIcon(type:int,extent:Number,x:Number,y:Number) : Object
+      {
+         if(!started){started=true;loadImage(0,"__HUD_HEART_BASE64__");loadImage(1,"__HUD_WETNAP_BASE64__");loadImage(2,"__HUD_HEART_SMALL_BASE64__");loadImage(3,"__HUD_WETNAP_SMALL_BASE64__");}
+         var sprite:Sprite=new Sprite();sprite.x=x;sprite.y=y;this.m_hud.addChild(sprite);
+         return {sprite:sprite,kind:type,size:extent,image:null,state:-1};
+      }
+
+      private function setStatusIcon(record:Object,active:Boolean) : void
+      {
+         var rasterIndex:int=record.kind;
+         if(this.m_hud.stage!=null && this.m_hud.stage.displayState=="normal" && data[record.kind+2]!=null)rasterIndex+=2;
+         if(record.image==null && data[rasterIndex]!=null)
+         {
+            var image:Bitmap=new Bitmap(data[rasterIndex],"auto",true);
+            image.width=record.size;image.height=record.size;record.sprite.addChild(image);record.image=image;record.rasterIndex=rasterIndex;
+         }
+         if(record.image!=null && record.rasterIndex!=rasterIndex && data[rasterIndex]!=null){record.image.bitmapData=data[rasterIndex];record.image.width=record.size;record.image.height=record.size;record.rasterIndex=rasterIndex;}
+         var state:int=active?1:0;if(record.state==state)return;record.state=state;
+         record.sprite.alpha=active?1:0.25;
+         record.sprite.filters=active?[]:[new ColorMatrixFilter([0.3,0.59,0.11,0,0,0.3,0.59,0.11,0,0,0.3,0.59,0.11,0,0,0,0,0,1,0])];
+      }
+
+      private function plate(x:Number,y:Number,w:Number,h:Number,wood:Boolean = false) : Sprite
+      {
+         var panel:Sprite = new Sprite();
+         panel.x = x;panel.y = y;
+         panel.graphics.lineStyle(2,0x653713);
+         var matrix:Matrix = new Matrix();
+         matrix.createGradientBox(w,h,Math.PI/2);
+         panel.graphics.beginGradientFill(GradientType.LINEAR,wood ? [0xEDAA62,0xBB6D2D] : [0xFFF0D1,0xF6D29A],[1,1],[0,255],matrix);
+         panel.graphics.drawRoundRect(0,0,w,h,wood ? 20 : 14);
+         panel.graphics.endFill();
+         panel.graphics.lineStyle(1.2,wood ? 0xFFD198 : 0xFFF7E5,0.9);
+         panel.graphics.drawRoundRect(3,3,w-6,h-6,wood ? 16 : 11);
+         if(wood)
+         {
+            panel.graphics.lineStyle(0.7,0x7B431B,0.22);
+            for(var grain:int=20;grain<h;grain+=29){panel.graphics.moveTo(6,grain);panel.graphics.curveTo(w*0.55,grain+4,w-6,grain-1);}
+         }
+         this.m_hud.addChild(panel);
+         return panel;
+      }
+
+      private function label(parent:Sprite,text:String,x:Number,y:Number,w:Number,size:int = 12,align:String = "center") : TextField
+      {
+         var field:TextField = new TextField();
+         field.defaultTextFormat = new TextFormat("Roof HUD",size,0x3C210E,true,null,null,null,null,align);
+         field.width=w;field.height=size+9;field.x=x;field.y=y;
+         field.selectable=false;field.mouseEnabled=false;field.text=text;
+         field.embedFonts=true;field.antiAliasType=AntiAliasType.ADVANCED;field.gridFitType=GridFitType.PIXEL;
+         parent.addChild(field);return field;
+      }
+
+      private function fit(art:DisplayObject,parent:Sprite,x:Number,y:Number,w:Number,h:Number) : void
+      {
+         parent.addChild(art);
+         art.scaleX=1;art.scaleY=1;
+         var bounds:Rectangle = art.getBounds(art);
+         var scale:Number = Math.min(w/Math.max(1,bounds.width),h/Math.max(1,bounds.height));
+         art.scaleX=scale;art.scaleY=scale;
+         art.x=x+(w-bounds.width*scale)/2-bounds.x*scale;
+         art.y=y+(h-bounds.height*scale)/2-bounds.y*scale;
+      }
+
+      public static function makeHudSprite(kind:int,extent:Number) : Sprite
+      {
+         if(!iconsStarted)
+         {
+            iconsStarted=true;
+            loadImage(4,"__HUD_ICONS_BASE64__");loadImage(5,"__HUD_ICONS_SMALL_BASE64__");
+         }
+         var sprite:Sprite=new Sprite();sprite.mouseEnabled=false;sprite.mouseChildren=false;
+         var image:Bitmap=new Bitmap(null,"auto",true);sprite.addChild(image);
+         var current:int=-1;
+         sprite.addEventListener(Event.ENTER_FRAME,function(event:Event):void
+         {
+            var small:Boolean=sprite.stage==null || sprite.stage.displayState=="normal";
+            var source:int=small?5:4;var edge:int=small?32:128;
+            if(data[source]==null)return;
+            var index:int=(small?6:0)+kind;
+            if(current==index)return;
+            if(iconFrames[index]==null)
+            {
+               var frame:BitmapData=new BitmapData(edge,edge,true,0);
+               frame.copyPixels(data[source],new Rectangle((kind%3)*edge,int(kind/3)*edge,edge,edge),new Point());
+               iconFrames[index]=frame;
+            }
+            image.bitmapData=iconFrames[index];image.width=extent;image.height=extent;current=index;
+         });
+         return sprite;
+      }
+
+      private function statusIcon(parent:Sprite,kind:int) : void
+      {
+         var icon:Sprite=makeHudSprite(kind,26);icon.x=5;icon.y=10;parent.addChild(icon);
+      }
+
+      private function createHud() : void
+      {
+         this.m_hud=new Sprite();this.m_hud.mouseEnabled=false;this.m_hud.mouseChildren=false;
+         GameComponents.instance.getComponent("GameScreen").addChild(this.m_hud);
+         this.m_playerUIMovieClip.visible=false;
+         this.plate(730,5,120,470,true);
+         var titles:Array=["Wave","Time","Points","High Combo"];
+         for(var i:int=0;i<4;i++)
+         {
+            var counter:Sprite=this.plate(182+i*130,5,122,49);
+            this.statusIcon(counter,i);
+            this.label(counter,titles[i],25,1,95,14);
+            this.m_statValues.push(this.label(counter,"0",25,20,95,20));
+         }
+         this.plate(736,13,108,107);
+         this.fit(this.m_playerFace,this.m_hud,740,18,100,97);
+         this.plate(736,128,108,57);this.label(this.m_hud,"Health",736,131,108,15);
+         for(var h:int=0;h<5;h++)this.m_hearts.push(this.makeStatusIcon(0,19,739+h*20,157));
+         this.plate(736,193,108,67);this.label(this.m_hud,"WETNAPS",736,197,108,15);
+         for(var n:int=0;n<3;n++)this.m_napkins.push(this.makeStatusIcon(1,24,749+n*29,224));
+         this.plate(736,268,108,102);this.label(this.m_hud,"MELEE",736,272,108,15);
+         this.m_meleeWell=new Sprite();this.m_meleeWell.x=743;this.m_meleeWell.y=296;this.m_hud.addChild(this.m_meleeWell);this.refreshMelee();
+         this.label(this.m_hud,"PROJECTILES",731,377,118,14);
+         var equipment:Equipment=this.m_playerController.equipment;
+         var names:Array=equipment.getSlotGroup("projectile");
+         for(i=1;i<=2;i++)
+         {
+            var slot:Sprite=this.plate(737+(i-1)*54,401,51,61);
+            slot.alpha=i<=this.m_playerController.numProjectileSlots?1:0.45;
+            this.m_slots.push(slot);this.label(slot,String(i),3,0,14,13,"left");
+            var id:String=equipment.getSlot(names[i-1]);
+            if(id && i<=this.m_playerController.numProjectileSlots)
+            {
+               var item:Item=this.m_globalInventory.getItem(id);
+               if(item != null)this.fit(new Assets[item.icon](),slot,5,15,41,40);
+            }
+         }
+         this.refreshSelection();
+         this.m_comboClip=this.m_playerUIMovieClip.ui_combo;
+         this.m_hud.addChild(this.m_comboClip);this.m_comboClip.x=120;this.m_comboClip.y=52;
+      }
+
+      private function refreshMelee() : void
+      {
+         if(this.m_meleeWell==null)return;
+         while(this.m_meleeWell.numChildren)this.m_meleeWell.removeChildAt(0);
+         var id:String=this.m_playerController.equipment.getSlot("melee");
+         var item:Item=this.m_globalInventory.getItem(id);
+         if(item != null)this.fit(new Assets[item.icon](),this.m_meleeWell,0,0,94,65);
+      }
+
+      private function refreshSelection() : void
+      {
+         for(var i:int=0;i<this.m_slots.length;i++)
+         {
+            var slot:Sprite=this.m_slots[i];
+            var border:Sprite=slot.getChildByName("selected") as Sprite;
+            if(border==null){border=new Sprite();border.name="selected";slot.addChild(border);border.graphics.lineStyle(2.5,0x874413);border.graphics.drawRoundRect(1,1,49,59,12);}
+            border.visible=i+1==this.m_selectedSlot;
+         }
+      }
+
+      private function setValue(index:int,value:String) : void
+      {
+         var field:TextField=this.m_statValues[index] as TextField;
+         if(field.text != value)field.text=value;
+      }
+
       private function onUseWetnap(param1:Event) : void
       {
          this.m_playerFace.hand.gotoAndPlay(1);

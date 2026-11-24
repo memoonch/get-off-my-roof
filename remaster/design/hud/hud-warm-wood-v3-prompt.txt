@@ -1,0 +1,4 @@
+Mode: built-in imagegen. User inspiration: user-warm-wood-reference.png. Gameplay reference: gameplay-reference.png.
+Status: reference concept only; not integrated. Warm wood/cream styling follows the user's supplied image. Controls are adapted to actual wetnaps/Q and original weapons, not its Q/W/E buttons or flashlight.
+
+undefined

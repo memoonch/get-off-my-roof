@@ -1,0 +1,29 @@
+{
+  "generator": "Built-in imagegen",
+  "prompts": [
+    {
+      "name": "wave-flag",
+      "prompt": "Use case: stylized-concept. Asset type: standalone transparent game HUD icon sprite. Subject: ONE orange triangular pennant flag on a short upright brown pole, facing right. Polished cartoon style for Get Off My Roof remaster's honey wood and cream HUD. Bold clean dark warm brown outline, gentle simple shading, restrained cream highlight, rounded friendly shapes. Designed to remain recognizable at 20–28 pixels; no tiny detail, no grain, no blurry glow. Front-facing flat UI illustration, not photorealistic, not isometric. Centered on a square canvas with 10 percent transparent safety padding, entire silhouette visible. Actual transparent background. Only the single requested icon, no label, no typography, no container panel, no checkerboard, no watermark."
+    },
+    {
+      "name": "time-clock",
+      "prompt": "Use case: stylized-concept. Asset type: standalone transparent game HUD icon sprite. Subject: ONE round cream clock with a dark brown rim, dark brown hands showing approximately 10:10, four simple hour ticks. Polished cartoon style for Get Off My Roof remaster's honey wood and cream HUD. Bold clean dark warm brown outline, gentle simple shading, restrained cream highlight, rounded friendly shapes. Designed to remain recognizable at 20–28 pixels; no tiny detail, no grain, no blurry glow. Front-facing flat UI illustration, not photorealistic, not isometric. Centered on a square canvas with 10 percent transparent safety padding, entire silhouette visible. Actual transparent background. Only the single requested icon, no label, no typography, no container panel, no checkerboard, no watermark."
+    },
+    {
+      "name": "points-star",
+      "prompt": "Use case: stylized-concept. Asset type: standalone transparent game HUD icon sprite. Subject: ONE symmetrical five-point golden yellow star, slightly rounded tips, warm orange shading. Polished cartoon style for Get Off My Roof remaster's honey wood and cream HUD. Bold clean dark warm brown outline, gentle simple shading, restrained cream highlight, rounded friendly shapes. Designed to remain recognizable at 20–28 pixels; no tiny detail, no grain, no blurry glow. Front-facing flat UI illustration, not photorealistic, not isometric. Centered on a square canvas with 10 percent transparent safety padding, entire silhouette visible. Actual transparent background. Only the single requested icon, no label, no typography, no container panel, no checkerboard, no watermark."
+    },
+    {
+      "name": "combo-flame",
+      "prompt": "Use case: stylized-concept. Asset type: standalone transparent game HUD icon sprite. Subject: ONE upright orange flame with a smaller golden yellow flame inside, strong chunky silhouette. Polished cartoon style for Get Off My Roof remaster's honey wood and cream HUD. Bold clean dark warm brown outline, gentle simple shading, restrained cream highlight, rounded friendly shapes. Designed to remain recognizable at 20–28 pixels; no tiny detail, no grain, no blurry glow. Front-facing flat UI illustration, not photorealistic, not isometric. Centered on a square canvas with 10 percent transparent safety padding, entire silhouette visible. Actual transparent background. Only the single requested icon, no label, no typography, no container panel, no checkerboard, no watermark."
+    },
+    {
+      "name": "mute-speaker",
+      "prompt": "Use case: stylized-concept. Asset type: standalone transparent game HUD icon sprite. Subject: ONE warm brown speaker facing right with TWO curved sound waves, cream highlight. Polished cartoon style for Get Off My Roof remaster's honey wood and cream HUD. Bold clean dark warm brown outline, gentle simple shading, restrained cream highlight, rounded friendly shapes. Designed to remain recognizable at 20–28 pixels; no tiny detail, no grain, no blurry glow. Front-facing flat UI illustration, not photorealistic, not isometric. Centered on a square canvas with 10 percent transparent safety padding, entire silhouette visible. Actual transparent background. Only the single requested icon, no label, no typography, no container panel, no checkerboard, no watermark."
+    },
+    {
+      "name": "tutorial-book",
+      "prompt": "Use case: stylized-concept. Asset type: standalone transparent game HUD icon sprite. Subject: ONE open cream book with golden honey covers, two visible pages, dark brown central spine. Polished cartoon style for Get Off My Roof remaster's honey wood and cream HUD. Bold clean dark warm brown outline, gentle simple shading, restrained cream highlight, rounded friendly shapes. Designed to remain recognizable at 20–28 pixels; no tiny detail, no grain, no blurry glow. Front-facing flat UI illustration, not photorealistic, not isometric. Centered on a square canvas with 10 percent transparent safety padding, entire silhouette visible. Actual transparent background. Only the single requested icon, no label, no typography, no container panel, no checkerboard, no watermark."
+    }
+  ]
+}

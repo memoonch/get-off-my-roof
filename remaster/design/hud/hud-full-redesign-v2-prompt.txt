@@ -1,0 +1,8 @@
+Mode: built-in imagegen. Edit reference: gameplay-reference.png.
+Status: fresh HUD layout concept for review only; not integrated. Final output: hud-full-redesign-v2.png. Initial output retained as hud-full-redesign-v2-draft.png.
+Layout: no full-height sidebar; compact corner status, center wave/time, top-right score and lower-right horizontal equipment dock. The vacated sidebar is illustrated with continuing scenery. Generated scene redraws are not production assets.
+
+Correction prompt:
+undefined
+
+undefined

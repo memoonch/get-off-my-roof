@@ -177,9 +177,8 @@ package com.getoffmyroof.screens
          this.m_playerUI.setRewardSystem(this.m_rewardSystem);
          this.m_playerUI.setGameLevelManager(this.m_gameLevelManager);
          this.m_tutorialButton = new Assets.TUTORIAL_BUTTON();
-         this.m_tutorialButton.x += 60;
-         this.m_tutorialButton.x += 106.6666667;
-         this.m_tutorialButton.y = this.m_gameWorld.bounds.height - this.m_tutorialButton.height + 7;
+         this.m_tutorialButton.x = 110;
+         this.m_tutorialButton.y = 474;
          this.m_tutorialButton.addEventListener(MouseEvent.CLICK,this.onTutorialClick,false,0,true);
          addChild(this.m_tutorialButton);
       }

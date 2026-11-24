@@ -35,12 +35,12 @@ package com.whatthefawk.screens
       private function layoutWidescreen(param1:Event) : void
       {
          removeEventListener(Event.ADDED_TO_STAGE,this.layoutWidescreen);
-         if(getQualifiedClassName(this) == "com.getoffmyroof.screens::GameScreen")
+         if(getQualifiedClassName(this) == "com.getoffmyroof.screens::GameScreen" || getQualifiedClassName(this) == "com.getoffmyroof.screens::MainScreen" || getQualifiedClassName(this) == "com.getoffmyroof.screens::LevelSelectScreen" || getQualifiedClassName(this) == "com.getoffmyroof.screens::LevelPassedScreen" || getQualifiedClassName(this) == "com.getoffmyroof.screens::PauseScreen" || getQualifiedClassName(this) == "com.getoffmyroof.screens::LevelFailedScreen")
          {
             return;
          }
          if(this.m_parentScreen.parentScreen == null ||
-            getQualifiedClassName(this.m_parentScreen) == "com.getoffmyroof.screens::GameScreen")
+            getQualifiedClassName(this.m_parentScreen) == "com.getoffmyroof.screens::GameScreen" || getQualifiedClassName(this.m_parentScreen) == "com.getoffmyroof.screens::MainScreen")
          {
             x += 106.6666667;
          }

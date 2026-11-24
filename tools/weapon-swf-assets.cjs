@@ -51,5 +51,18 @@ function patchFile(file){const manifest=JSON.parse(fs.readFileSync('remaster/ass
  if(changed!==map.size)throw Error('Weapon replacements missing: '+changed+'/'+map.size);
  const body=Buffer.concat(parts),header=Buffer.from(swf.input.subarray(0,8));header.write('CWS');header.writeUInt32LE(body.length+8,4);fs.writeFileSync(file,Buffer.concat([header,zlib.deflateSync(body)]));console.log('Replaced '+changed+' weapon symbols; original bounds, frame counts and labels retained.');
 }
-module.exports={inspect,patchFile};
+function writeMenuBuild(file,bytes){
+ for(let attempt=0;attempt<5;attempt++)try{fs.writeFileSync(file,bytes);return;}catch(error){if(attempt===4||!['EBUSY','EPERM','UNKNOWN'].includes(error.code))throw error;Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,250);}
+}
+function patchMenuArtwork(file){
+ const assets=[[1148,'background'],[1193,'homeowner'],[1237,'title']],map=new Map(assets),swf=decode(fs.readFileSync(file)),parts=[swf.body.subarray(0,swf.start)];let nextId=33000,changed=0;
+ for(const t of swf.list){const name=t.code===39?map.get(t.data.readUInt16LE(0)):null;if(!name){parts.push(t.raw);continue;}
+  const png=fs.readFileSync('remaster/assets/main-menu/'+name+'-v1.png'),width=png.readUInt32BE(16),height=png.readUInt32BE(20),bitmapId=nextId++,shapeId=nextId++;
+  parts.push(tag(21,Buffer.concat([u16(bitmapId),png])),bitmapShape(shapeId,bitmapId,[0,width*20,0,height*20],width,height));
+  parts.push(tag(39,Buffer.concat([u16(t.data.readUInt16LE(0)),u16(1),tag(26,Buffer.concat([Buffer.from([6]),u16(1),u16(shapeId),Buffer.from([0])])),tag(1,Buffer.alloc(0)),tag(0,Buffer.alloc(0))])));changed++;
+ }
+ if(changed!==3)throw Error('Missing menu art symbols: '+changed);
+ const body=Buffer.concat(parts),header=Buffer.from(swf.input.subarray(0,8));header.write('CWS');header.writeUInt32LE(body.length+8,4);writeMenuBuild(file,Buffer.concat([header,zlib.deflateSync(body)]));console.log('Embedded three native menu artwork assets in unused sponsor-logo slots.');
+}
+module.exports={inspect,patchFile,patchMenuArtwork};
 if(require.main===module){fs.writeFileSync('remaster/assets/weapons/original-registrations.json',JSON.stringify({assets:inspect()},null,2));console.log('Wrote original weapon registrations.');}

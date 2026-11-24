@@ -1,5 +1,7 @@
 # 960 × 540 presentation
 
+Fullscreen border correction: the release SWF stage background is now #161b22 instead of white. Startup explicitly selects centered show-all scaling. The preview also explicitly sets the Ruffle background, letterboxing, show-all scaling and fullscreen permission. Fullscreen keeps the 16:9 game proportional; differently shaped screens retain dark letterbox margins rather than exposing the old white stage. The `/fullscreen-fit-qa` preview uses a taller 4:3 container for repeatable aspect-mismatch checks. Actual fullscreen was verified at 1680 × 1050 (16:10), including the menu, level selection and gameplay. Ruffle's documented [background and letterbox options](https://ruffle.rs/js-docs/master/interfaces/Config.BaseLoadOptions.html) are used; no gameplay scaling or collision coordinates were changed.
+
 Update: the first environment remaster replaces the temporary reflected/extended gameplay scenery with a continuous vector-drawn background rendered directly on the display list. Menu extensions still use the earlier method described below. See `remaster/design/environment-pass-1.md`.
 
 The SWF stage is now 960 × 540 at 30 FPS. The browser preview uses a responsive 16:9 player, up to its native 960-pixel width.

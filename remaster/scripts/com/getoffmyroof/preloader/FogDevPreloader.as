@@ -6,7 +6,7 @@ package com.getoffmyroof.preloader
    import flash.events.Event;
    import fog.as3.FogDevAPI;
    
-   [SWF(width="960", height="540", backgroundColor="#ffffff", frameRate="30")]
+   [SWF(width="960", height="540", backgroundColor="#161b22", frameRate="30")]
    public class FogDevPreloader extends MovieClip
    {
       
@@ -36,6 +36,8 @@ package com.getoffmyroof.preloader
       public function onAddedToStage(param1:Event) : void
       {
          removeEventListener(Event.ADDED_TO_STAGE,this.onAddedToStage);
+         stage.scaleMode="showAll";
+         stage.align="";
          addEventListener(Event.ENTER_FRAME,this.startWhenLoaded,false,0,true);
       }
 

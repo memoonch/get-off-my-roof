@@ -185,9 +185,8 @@ package com.getoffmyroof.screens
          this.m_playerUI.setRewardSystem(this.m_rewardSystem);
          this.m_playerUI.setGameLevelManager(this.m_gameLevelManager);
          this.m_tutorialButton = new Assets.TUTORIAL_BUTTON();
-         this.m_tutorialButton.x += 60;
-         this.m_tutorialButton.x += 106.6666667;
-         this.m_tutorialButton.y = this.m_gameWorld.bounds.height - this.m_tutorialButton.height + 7;
+         this.m_tutorialButton.x = 110;
+         this.m_tutorialButton.y = 474;
          this.m_tutorialButton.addEventListener(MouseEvent.CLICK,this.onTutorialClick,false,0,true);
          addChild(this.m_tutorialButton);
       }
@@ -400,19 +399,16 @@ package com.getoffmyroof.screens
             this.m_rewardSystem.update(param1);
             this.m_playerController.update(param1);
             this.m_displayManager.update(param1);
-            var qaOld:int = int(this.qaTime / 2500);
+            var qaOld:int = int(this.qaTime / 1000);
             this.qaTime += param1;
-            if(int(this.qaTime / 2500) != qaOld)
+            if(int(this.qaTime / 1000) != qaOld)
             {
-               var burst0:com.getoffmyroof.particleEffects.VinylRecordExplosionEffect = new com.getoffmyroof.particleEffects.VinylRecordExplosionEffect(new com.getoffmyroof.particleEffects.VinylRecordExplosionEffectParams());
-               burst0.setPosition(200,260);
-               this.m_displayManager.addParticleEffect("ParticleEffectDisplayTop",burst0);
-               var burst1:com.getoffmyroof.particleEffects.PooSplatterEffect = new com.getoffmyroof.particleEffects.PooSplatterEffect(new com.getoffmyroof.particleEffects.PooSplatterEffectParams());
-               burst1.setPosition(320,260);
-               this.m_displayManager.addParticleEffect("ParticleEffectDisplayTop",burst1);
-               var burst2:com.getoffmyroof.particleEffects.WipeFaceEffect = new com.getoffmyroof.particleEffects.WipeFaceEffect(new com.getoffmyroof.particleEffects.WipeFaceEffectParams());
-               burst2.setPosition(440,320);
-               this.m_displayManager.addParticleEffect("ParticleEffectDisplayTop",burst2);
+               Input.instance.worldMousePos.x = 320;
+               Input.instance.worldMousePos.y = 100;
+               this.m_player.activatePrimaryWeapon();
+               this.m_player.activateSecondaryWeapon();
+               TweenMax.delayedCall(0.12,this.m_player.deactivatePrimaryWeapon);
+               TweenMax.delayedCall(0.12,this.m_player.deactivateSecondaryWeapon);
             }
          }
          this.handleInput();

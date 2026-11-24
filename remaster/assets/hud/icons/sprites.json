@@ -1,0 +1,50 @@
+{
+  "smallAtlas": "hud-icons-32-v1.png",
+  "columns": 3,
+  "frames": [
+    {
+      "x": 0,
+      "width": 128,
+      "height": 128,
+      "name": "wave-flag",
+      "y": 0
+    },
+    {
+      "x": 128,
+      "width": 128,
+      "height": 128,
+      "name": "time-clock",
+      "y": 0
+    },
+    {
+      "x": 256,
+      "width": 128,
+      "height": 128,
+      "name": "points-star",
+      "y": 0
+    },
+    {
+      "x": 0,
+      "width": 128,
+      "height": 128,
+      "name": "combo-flame",
+      "y": 128
+    },
+    {
+      "x": 128,
+      "width": 128,
+      "height": 128,
+      "name": "mute-speaker",
+      "y": 128
+    },
+    {
+      "x": 256,
+      "width": 128,
+      "height": 128,
+      "name": "tutorial-book",
+      "y": 128
+    }
+  ],
+  "atlas": "hud-icons-128-v1.png",
+  "rows": 2
+}
