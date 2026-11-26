@@ -38,6 +38,9 @@ package com.getoffmyroof.screens
    import flash.display.MovieClip;
    import flash.events.Event;
    import flash.events.MouseEvent;
+   import flash.geom.Matrix;
+   import flash.text.TextField;
+   import flash.text.TextFormat;
    import flash.utils.getTimer;
    
    public class GameScreen extends AScreen
@@ -177,12 +180,75 @@ package com.getoffmyroof.screens
          this.m_playerUI.setRewardSystem(this.m_rewardSystem);
          this.m_playerUI.setGameLevelManager(this.m_gameLevelManager);
          this.m_tutorialButton = new Assets.TUTORIAL_BUTTON();
-         this.m_tutorialButton.x = 110;
+         this.m_tutorialButton.x = 8;
          this.m_tutorialButton.y = 474;
          this.m_tutorialButton.addEventListener(MouseEvent.CLICK,this.onTutorialClick,false,0,true);
          addChild(this.m_tutorialButton);
+         this.addPauseButton();
       }
       
+      private function addPauseButton() : void
+      {
+         var button:GameButton = new GameButton();
+         button.x = 8;
+         button.y = 8;
+
+         var label:TextField = new TextField();
+         label.defaultTextFormat = new TextFormat("Roof HUD",15,0x40230E,true);
+         label.embedFonts = true;
+         label.antiAliasType = "advanced";
+         label.mouseEnabled = false;
+         label.selectable = false;
+         label.x = 25;
+         label.y = 3;
+         label.width = 61;
+         label.height = 24;
+         label.text = "Pause";
+         button.addChild(label);
+
+         paintPauseButton(button,false);
+         button.addEventListener(MouseEvent.ROLL_OVER,function(event:MouseEvent):void
+         {
+            paintPauseButton(button,true);
+         });
+         button.addEventListener(MouseEvent.ROLL_OUT,function(event:MouseEvent):void
+         {
+            paintPauseButton(button,false);
+         });
+         button.addEventListener(MouseEvent.MOUSE_DOWN,this.onPauseButtonDown,false,0,true);
+         button.addEventListener(MouseEvent.CLICK,this.onPauseButtonClick,false,0,true);
+         addChild(button);
+      }
+
+      private function paintPauseButton(button:GameButton,hover:Boolean) : void
+      {
+         var gradient:Matrix = new Matrix();
+         gradient.createGradientBox(88,28,Math.PI/2);
+         button.graphics.clear();
+         button.graphics.lineStyle(2,0x653713);
+         button.graphics.beginGradientFill("linear",hover?[0xFFF5BF,0xF9C548]:[0xFFF0D0,0xF3C88E],[1,1],[0,255],gradient);
+         button.graphics.drawRoundRect(0,0,88,28,14);
+         button.graphics.endFill();
+         button.graphics.lineStyle();
+         button.graphics.beginFill(0x653713);
+         button.graphics.drawRoundRect(11,8,4,12,2);
+         button.graphics.drawRoundRect(17,8,4,12,2);
+         button.graphics.endFill();
+      }
+
+      private function onPauseButtonDown(event:MouseEvent) : void
+      {
+         event.stopPropagation();
+      }
+
+      private function onPauseButtonClick(event:MouseEvent) : void
+      {
+         if(!this.m_isComplete && !this.m_isPaused)
+         {
+            this.togglePauseScreen();
+         }
+      }
+
       public function loadDisplayManager() : void
       {
          this.m_displayManager.addDisplay("ParticleEffectDisplayTop",this.m_gameFactory.getEntity("ParticleEffectDisplayTop"));

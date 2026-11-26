@@ -52,7 +52,9 @@ package com.getoffmyroof.rendering
       private var m_slots:Array = [];
       private var m_selectedSlot:int = 1;
       private var m_meleeWell:Sprite;
-      private var m_comboClip:MovieClip;
+      private var m_comboBadge:Sprite;
+      private var m_comboValue:TextField;
+      private var m_comboTimer:Sprite;
       public var m_playerInfo:MovieClip;
       
       public var m_playerUI:PlayerUI;
@@ -115,20 +117,18 @@ package com.getoffmyroof.rendering
       
       private function updateCombo() : void
       {
-         var _loc1_:MovieClip = this.m_comboClip;
-         var _loc2_:RewardSystem = this.m_playerUI.rewardSystem;
-         var _loc3_:Number = (_loc2_.timePassed - _loc2_.timeOfLastKill) / _loc2_.comboDelay;
-         if(_loc3_ <= 1 && _loc2_.currentCombo > 0)
+         var rewards:RewardSystem = this.m_playerUI.rewardSystem;
+         var remaining:Number = 1 - (rewards.timePassed - rewards.timeOfLastKill) / rewards.comboDelay;
+         this.m_comboBadge.visible = rewards.currentCombo > 0 && remaining > 0;
+         if(this.m_comboBadge.visible)
          {
-            _loc1_.alpha = 1 - _loc3_;
+            var value:String = "x" + this.m_playerUI.levelCombo;
+            if(this.m_comboValue.text != value)this.m_comboValue.text = value;
+            this.m_comboTimer.scaleX = Math.min(1,remaining);
+            this.m_comboBadge.alpha = Math.min(1,remaining*5);
          }
-         else
-         {
-            _loc1_.alpha = 0;
-         }
-         _loc1_.gfx_combo.txt_combo.text = this.m_playerUI.levelCombo;
       }
-      
+
       override public function update(param1:int) : void
       {
          super.update(param1);
@@ -254,7 +254,9 @@ package com.getoffmyroof.rendering
          this.m_hearts = [];this.m_napkins = [];
          this.m_statValues = [];
          this.m_meleeWell = null;
-         this.m_comboClip = null;
+         this.m_comboBadge = null;
+         this.m_comboValue = null;
+         this.m_comboTimer = null;
          super.dispose();
          var _loc1_:Player = this.m_playerController.player;
          var _loc2_:WeaponSystem = _loc1_.primaryWeaponSystem;
@@ -348,8 +350,6 @@ package com.getoffmyroof.rendering
          panel.graphics.beginGradientFill(GradientType.LINEAR,wood ? [0xEDAA62,0xBB6D2D] : [0xFFF0D1,0xF6D29A],[1,1],[0,255],matrix);
          panel.graphics.drawRoundRect(0,0,w,h,wood ? 20 : 14);
          panel.graphics.endFill();
-         panel.graphics.lineStyle(1.2,wood ? 0xFFD198 : 0xFFF7E5,0.9);
-         panel.graphics.drawRoundRect(3,3,w-6,h-6,wood ? 16 : 11);
          if(wood)
          {
             panel.graphics.lineStyle(0.7,0x7B431B,0.22);
@@ -418,11 +418,17 @@ package com.getoffmyroof.rendering
          this.m_hud=new Sprite();this.m_hud.mouseEnabled=false;this.m_hud.mouseChildren=false;
          GameComponents.instance.getComponent("GameScreen").addChild(this.m_hud);
          this.m_playerUIMovieClip.visible=false;
-         this.plate(730,5,120,470,true);
+         var sidebarLeft:Number = 730;
+         this.plate(sidebarLeft,5,120,470,true);
          var titles:Array=["Wave","Time","Points","High Combo"];
+         var pauseRight:Number = 8 + 88;
+         var cardWidth:Number = 122;
+         var cardGap:Number = 8;
+         var rowWidth:Number = titles.length * cardWidth + (titles.length - 1) * cardGap;
+         var rowLeft:Number = pauseRight + (sidebarLeft - pauseRight - rowWidth) / 2;
          for(var i:int=0;i<4;i++)
          {
-            var counter:Sprite=this.plate(182+i*130,5,122,49);
+            var counter:Sprite=this.plate(rowLeft+i*(cardWidth+cardGap),5,cardWidth,49);
             this.statusIcon(counter,i);
             this.label(counter,titles[i],25,1,95,14);
             this.m_statValues.push(this.label(counter,"0",25,20,95,20));
@@ -451,8 +457,33 @@ package com.getoffmyroof.rendering
             }
          }
          this.refreshSelection();
-         this.m_comboClip=this.m_playerUIMovieClip.ui_combo;
-         this.m_hud.addChild(this.m_comboClip);this.m_comboClip.x=120;this.m_comboClip.y=52;
+         this.createComboBadge();
+      }
+
+      private function createComboBadge() : void
+      {
+         this.m_comboBadge = this.plate(8,44,120,62);
+         this.m_comboBadge.visible = false;
+         var icon:Sprite = makeHudSprite(3,28);
+         icon.x = 8;
+         icon.y = 14;
+         this.m_comboBadge.addChild(icon);
+
+         this.label(this.m_comboBadge,"COMBO",38,4,74,12);
+         this.m_comboValue = this.label(this.m_comboBadge,"",38,18,74,22);
+
+         this.m_comboBadge.graphics.lineStyle();
+         this.m_comboBadge.graphics.beginFill(0x81502A);
+         this.m_comboBadge.graphics.drawRoundRect(8,51,104,5,5);
+         this.m_comboBadge.graphics.endFill();
+
+         this.m_comboTimer = new Sprite();
+         this.m_comboTimer.x = 8;
+         this.m_comboTimer.y = 51;
+         this.m_comboTimer.graphics.beginFill(0xE98D22);
+         this.m_comboTimer.graphics.drawRoundRect(0,0,104,5,5);
+         this.m_comboTimer.graphics.endFill();
+         this.m_comboBadge.addChild(this.m_comboTimer);
       }
 
       private function refreshMelee() : void

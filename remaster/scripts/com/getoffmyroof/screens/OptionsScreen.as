@@ -52,7 +52,7 @@ package com.getoffmyroof.screens
          var matrix:Matrix=new Matrix();matrix.createGradientBox(w,h,Math.PI/2);
          panel.graphics.clear();panel.graphics.lineStyle(2.5,0x653713);
          panel.graphics.beginGradientFill("linear",state==2?[0xE8AD47,0xF4C975]:state==1?[0xFFF6BD,0xF9C548]:wood?[0xEEA64F,0xBE712B]:[0xFFF1D4,0xF6D29A],[1,1],[0,255],matrix);
-         panel.graphics.drawRoundRect(0,0,w,h,22);panel.graphics.endFill();panel.graphics.lineStyle(1.2,0xFFF5DA);panel.graphics.drawRoundRect(4,4,w-8,h-8,16);
+         panel.graphics.drawRoundRect(0,0,w,h,22);panel.graphics.endFill();
       }
 
       private function buildOptions() : void {

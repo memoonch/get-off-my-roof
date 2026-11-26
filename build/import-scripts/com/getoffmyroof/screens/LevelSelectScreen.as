@@ -223,9 +223,12 @@ package com.getoffmyroof.screens
             _loc10_.x = _loc2_.x;
             _loc10_.y = _loc2_.y;
             _loc10_.addEventListener(MouseEvent.CLICK,this.onLevelButtonClick,false,0,true);
+            _loc10_.mouseEnabled = false;
             TweenMax.from(_loc10_,0.3,{
                "delay":_loc6_ * _loc7_,
-               "alpha":0
+               "alpha":0,
+               "onComplete":this.enableLevelButton,
+               "onCompleteParams":[_loc10_]
             });
             this.m_levelButtons.push(_loc10_);
             _loc3_.addChild(_loc10_);
@@ -282,7 +285,7 @@ package com.getoffmyroof.screens
 
       private function panel(x:Number,y:Number,w:Number,h:Number,wood:Boolean=false) : Sprite
       {
-         var p:Sprite=new Sprite();p.x=x;p.y=y;skin.addChild(p);p.graphics.lineStyle(2.5,0x653713);var m:Matrix=new Matrix();m.createGradientBox(w,h,Math.PI/2);p.graphics.beginGradientFill("linear",wood?[0xEFA950,0xC67A30]:[0xFFF1D4,0xF3CF95],[1,1],[0,255],m);p.graphics.drawRoundRect(0,0,w,h,20);p.graphics.endFill();p.graphics.lineStyle(1.2,0xFFF5DA);p.graphics.drawRoundRect(4,4,w-8,h-8,15);return p;
+         var p:Sprite=new Sprite();p.x=x;p.y=y;skin.addChild(p);p.graphics.lineStyle(2.5,0x653713);var m:Matrix=new Matrix();m.createGradientBox(w,h,Math.PI/2);p.graphics.beginGradientFill("linear",wood?[0xEFA950,0xC67A30]:[0xFFF1D4,0xF3CF95],[1,1],[0,255],m);p.graphics.drawRoundRect(0,0,w,h,20);p.graphics.endFill();return p;
       }
       private function caption(p:Sprite,value:String,w:Number,size:int) : void
       {
@@ -320,6 +323,11 @@ package com.getoffmyroof.screens
          this.m_screenManager.setScreen("GameScreen");
       }
       
+      private function enableLevelButton(button:GameLevelButton) : void
+      {
+         button.mouseEnabled = true;
+      }
+
       override public function dispose() : void
       {
          var _loc1_:GameLevelButton = null;
@@ -332,6 +340,7 @@ package com.getoffmyroof.screens
          this.menuButton.removeEventListener(MouseEvent.CLICK,this.onMainMenuClick);
          for each(_loc1_ in this.m_levelButtons)
          {
+            TweenMax.killTweensOf(_loc1_);
             _loc1_.removeEventListener(MouseEvent.CLICK,this.onLevelButtonClick);
          }
          this.m_levelButtons = null;

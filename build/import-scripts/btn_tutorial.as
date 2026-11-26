@@ -20,7 +20,6 @@ package
          var matrix:Matrix=new Matrix();matrix.createGradientBox(88,27,Math.PI/2,0,-24);
          graphics.beginGradientFill(GradientType.LINEAR,[0xFFF0D0,0xF3C88E],[1,1],[0,255],matrix);
          graphics.drawRoundRect(0,-24,88,27,14);graphics.endFill();
-         graphics.lineStyle(1,0xFFF7E4);graphics.drawRoundRect(3,-21,82,21,10);
          var icon:flash.display.Sprite=com.getoffmyroof.rendering.PlayerUIRenderer.makeHudSprite(5,21);
          icon.x=4;icon.y=-21;addChild(icon);
          var text:TextField=new TextField();text.defaultTextFormat=new TextFormat("Roof HUD",15,0x40230E,true);text.embedFonts=true;text.antiAliasType="advanced";text.gridFitType="pixel";text.text=label;text.x=25;text.y=-23;text.width=63;text.height=23;text.selectable=false;text.mouseEnabled=false;addChild(text);

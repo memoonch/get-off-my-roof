@@ -130,7 +130,6 @@ package com.getoffmyroof.screens
          var colors:Array=wood?[0xEEA64F,0xBE712B]:state==1?[0xFFFAE9,0xFFE3A1]:state==2?[0xE9BC78,0xF6D399]:[0xFFF1D4,0xF6D29A];
          panel.graphics.beginGradientFill("linear",colors,[1,1],[0,255],matrix);
          panel.graphics.drawRoundRect(0,0,w,h,20);panel.graphics.endFill();
-         panel.graphics.lineStyle(1.2,0xFFF5DA);panel.graphics.drawRoundRect(4,4,w-8,h-8,15);
       }
 
       private function resultButton(parent:Sprite,title:String,px:Number,py:Number,w:Number,h:Number,handler:Function,primary:Boolean=false) : void
@@ -143,7 +142,7 @@ package com.getoffmyroof.screens
          button.addEventListener(MouseEvent.MOUSE_DOWN,function(e:MouseEvent):void{self.resultPlate(button,w,h,false,2);});
          button.addEventListener(MouseEvent.MOUSE_UP,function(e:MouseEvent):void{self.resultPlate(button,w,h,primary,1);});
          button.addEventListener(MouseEvent.CLICK,handler,false,0,true);
-         if(primary){nextPulse=new Sprite();nextPulse.mouseEnabled=false;nextPulse.graphics.lineStyle(2,0xFFF4B0);nextPulse.graphics.drawRoundRect(6,6,w-12,h-12,12);nextPulse.alpha=0;button.addChild(nextPulse);}
+         if(primary){nextPulse=new Sprite();nextPulse.mouseEnabled=false;nextPulse.graphics.lineStyle(2.5,0xB4771E);nextPulse.graphics.drawRoundRect(0,0,w,h,22);nextPulse.alpha=0;button.addChild(nextPulse);}
          this.reveal(button,primary?0.65:0.8+(py-353)*0.003);
       }
 

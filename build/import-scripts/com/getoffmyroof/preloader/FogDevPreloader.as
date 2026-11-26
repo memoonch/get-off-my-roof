@@ -2,6 +2,7 @@ package com.getoffmyroof.preloader
 {
    import com.getoffmyroof.engine.GameEngine;
    import com.getoffmyroof.engine.GameComponents;
+   import com.getoffmyroof.ui.QuickMuteButton;
    import flash.display.MovieClip;
    import flash.events.Event;
    import fog.as3.FogDevAPI;
@@ -55,12 +56,19 @@ package com.getoffmyroof.preloader
             "root":this.root
          });
          this.afterPreloader(null);
-         // Frame 2's mute button needs the engine's audio manager first.
-         gotoAndStop(totalFrames);
-         // Root timeline contains the persistent mute button.
-         for(var i:int = 0; i < numChildren; i++)
+         if(loaderInfo.parameters.previewOutro == "1")
          {
-            if(getChildAt(i) != _engineDisplay())
+            GameComponents.instance.getScreenManager().setScreen("OutroScreen");
+         }
+         // Initialize the engine before constructing the final frame's linked objects.
+         gotoAndStop(totalFrames);
+         for(var i:int = numChildren - 1; i >= 0; i--)
+         {
+            if(getChildAt(i) is QuickMuteButton)
+            {
+               removeChildAt(i);
+            }
+            else if(getChildAt(i) != GameComponents.instance.getGameEngine())
             {
                getChildAt(i).scaleX *= 1.125;
                getChildAt(i).scaleY *= 1.125;
@@ -70,11 +78,6 @@ package com.getoffmyroof.preloader
          }
       }
 
-      private function _engineDisplay() : GameEngine
-      {
-         return GameComponents.instance.getGameEngine();
-      }
-      
       internal function frame2() : *
       {
          stop();

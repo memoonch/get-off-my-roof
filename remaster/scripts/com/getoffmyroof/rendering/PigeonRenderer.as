@@ -26,6 +26,7 @@ package com.getoffmyroof.rendering
       private static const PIGEON_WET_FILTER:BevelFilter = new BevelFilter(10,1,3302911,1,3302911,1,10,10,0.5);
       
       private var m_pigeon:Pigeon;
+      private static const FLIGHT_POSES:Array=[0,1,2,3,4,5,2,1];
       private static var s_frames:Array;
       private static var s_bossFrames:Array;
       private static var s_wideBossFrames:Array;
@@ -93,6 +94,17 @@ package com.getoffmyroof.rendering
          this.m_pigeon.addEventListener(PigeonEvent.DRY,this.onPigeonDry,false,0,true);
       }
       
+      public static function prepareSharedSprites() : void
+      {
+         loadSpriteAssets();
+      }
+
+      public static function sharedFlightFrame(frame:int) : BitmapData
+      {
+         if(s_frames==null)return null;
+         return s_frames[6+FLIGHT_POSES[frame%FLIGHT_POSES.length]];
+      }
+
       private static function loadSpriteAssets() : void
       {
          if(s_started)return;
@@ -261,7 +273,7 @@ package com.getoffmyroof.rendering
          switch(id)
          {
             case "PigeonIdle": row=0; map=[0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,3,4,5,5,0,0,0]; looping=true; break;
-            case "PigeonFly": row=1; map=[0,1,2,3,4,5,2,1]; looping=true; break;
+            case "PigeonFly": row=1; map=FLIGHT_POSES; looping=true; break;
             case "PigeonHop": row=2; map=[0,1,2,3,3,4,4,5,5]; break;
             case "PigeonLanding": row=3; map=[0,0,1,1,1,2,2,2,3,3,3,4,4,4,5,5,5,5,5,5,5]; looping=true; break;
             case "PigeonPoo": row=4; map=[0,1,1,2,2,3,3,4,4,5,5,0]; break;

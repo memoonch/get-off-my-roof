@@ -44,6 +44,9 @@ fs.writeFileSync(bossSource,fs.readFileSync(bossSource,'utf8').replace('__WIDE_B
 const hudSource=importRoot+'/com/getoffmyroof/rendering/PlayerUIRenderer.as';
 fs.writeFileSync(hudSource,fs.readFileSync(hudSource,'utf8').replace('__HUD_HEART_BASE64__',fs.readFileSync('remaster/assets/hud/heart-v1.png').toString('base64')).replace('__HUD_WETNAP_BASE64__',fs.readFileSync('remaster/assets/hud/wetnap-v1.png').toString('base64')).replace('__HUD_HEART_SMALL_BASE64__',fs.readFileSync('remaster/assets/hud/heart-small-v1.png').toString('base64')).replace('__HUD_WETNAP_SMALL_BASE64__',fs.readFileSync('remaster/assets/hud/wetnap-small-v1.png').toString('base64')));
 fs.writeFileSync(hudSource,fs.readFileSync(hudSource,'utf8').replace('__HUD_ICONS_BASE64__',fs.readFileSync('remaster/assets/hud/icons/hud-icons-128-v1.png').toString('base64')).replace('__HUD_ICONS_SMALL_BASE64__',fs.readFileSync('remaster/assets/hud/icons/hud-icons-32-v1.png').toString('base64')));
+const mainScreenSource=importRoot+'/com/getoffmyroof/screens/MainScreen.as';
+const menuButtonArt=fs.readFileSync('remaster/assets/main-menu/button-art-v1.png').toString('base64');
+fs.writeFileSync(mainScreenSource,fs.readFileSync(mainScreenSource,'utf8').replace('__MENU_BUTTON_ART_BASE64__',menuButtonArt));
 const compiled=spawnSync('java',['-jar',jar,'-onerror','abort','-importScript','build/get-my-roof-remaster.swf','build/get-my-roof-fixed.swf',importRoot],{encoding:'utf8'});
 fs.writeFileSync('docs/runtime-fix-build.log',(compiled.stdout||'')+(compiled.stderr||''));
 if(compiled.error||compiled.status!==0||!fs.existsSync('build/get-my-roof-fixed.swf'))throw compiled.error||Error('Runtime patch compilation failed; see docs/runtime-fix-build.log');

@@ -59,7 +59,6 @@ package com.getoffmyroof.screens
          var colors:Array=wood?[0xEEA64F,0xBE712B]:state==1?[0xFFFAE9,0xFFE3A1]:state==2?[0xE9BC78,0xF6D399]:[0xFFF1D4,0xF6D29A];
          panel.graphics.beginGradientFill("linear",colors,[1,1],[0,255],matrix);
          panel.graphics.drawRoundRect(0,0,w,h,20);panel.graphics.endFill();
-         panel.graphics.lineStyle(1.2,0xFFF5DA);panel.graphics.drawRoundRect(4,4,w-8,h-8,15);
       }
 
       private function resultButton(parent:Sprite,title:String,px:Number,py:Number,w:Number,h:Number,handler:Function,primary:Boolean=false) : void

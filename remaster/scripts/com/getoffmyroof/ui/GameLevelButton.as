@@ -146,7 +146,7 @@ package com.getoffmyroof.ui
       public function markPlayNext() : void
       {
          if(nextBorder!=null || !isEnabled)return;
-         nextBorder=new Sprite();nextBorder.mouseEnabled=false;nextBorder.graphics.lineStyle(3,0xE5A51A);nextBorder.graphics.drawRoundRect(2,2,122,96,13);nextBorder.graphics.lineStyle(1,0xFFF5A5);nextBorder.graphics.drawRoundRect(5,5,116,90,10);addChild(nextBorder);
+         nextBorder=new Sprite();nextBorder.mouseEnabled=false;nextBorder.graphics.lineStyle(3,0xE5A51A);nextBorder.graphics.drawRoundRect(2,2,122,96,13);addChild(nextBorder);
       }
       public function pulsePlayNext(time:int) : void {if(nextBorder!=null)nextBorder.alpha=0.78+0.22*Math.cos(time*Math.PI/1200);}
       private function freezePortrait(clip:MovieClip) : void
@@ -160,7 +160,7 @@ package com.getoffmyroof.ui
          graphics.clear();graphics.lineStyle(state==1?3:2,0x653713);
          var matrix:Matrix=new Matrix();matrix.createGradientBox(126,100,Math.PI/2);
          graphics.beginGradientFill("linear",state==2?[0xE6BB7D,0xF5D89F]:state==1?[0xFFFBEA,0xFFE0A4]:[0xFFF1D4,0xF3CF95],[1,1],[0,255],matrix);
-         graphics.drawRoundRect(0,0,126,100,14);graphics.endFill();graphics.lineStyle(1,0xFFFAE9);graphics.drawRoundRect(3,3,120,94,11);
+         graphics.drawRoundRect(0,0,126,100,14);graphics.endFill();
       }
       private function buildSkin() : void
       {

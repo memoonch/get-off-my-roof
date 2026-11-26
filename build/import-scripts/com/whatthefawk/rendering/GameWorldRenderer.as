@@ -27,6 +27,7 @@ package com.whatthefawk.rendering
       
       private var m_blankBitmapData:BitmapData;
       private var m_environment:Sprite;
+      private var m_clouds:Array = [];
       
       private const MAX_LAYERS:int = 16;
       
@@ -45,7 +46,7 @@ package com.whatthefawk.rendering
          this.m_gameWorld = param1;
          this.m_blankBitmapData = new BitmapData(854,480,true,0);
          this.m_canvasBitmapData = new BitmapData(854,480,true,0);
-         this.m_environment = this.createRemasterEnvironment();
+         this.m_environment = createRemasterEnvironment(this.m_clouds);
          this.m_canvasBitmap = new Bitmap(this.m_canvasBitmapData);
          this.m_renderSurface = param2;
          // Keep environment geometry on the display list at native resolution.
@@ -65,6 +66,12 @@ package com.whatthefawk.rendering
       
       override public function update(param1:int) : void
       {
+         for(var i:int=0; i<this.m_clouds.length; i++)
+         {
+            var sprite:Sprite = this.m_clouds[i];
+            sprite.x += param1*(0.006+i*0.0013);
+            if(sprite.x>854)sprite.x = -sprite.width;
+         }
          this.m_canvasBitmapData.fillRect(this.m_canvasBitmapData.rect,0);
          // Background art is independent of the unchanged world colliders.
          getLayer(1).visible = false;
@@ -74,21 +81,29 @@ package com.whatthefawk.rendering
          getLayer(4).visible = true;
       }
 
-      private function cloud(g:Graphics, x:Number, y:Number, s:Number) : void
+      public static function createCloud(x:Number,y:Number,s:Number) : Sprite
       {
-         g.lineStyle();
-         g.beginFill(0xffffff,0.92);
-         g.drawEllipse(x,y+12*s,100*s,25*s);
-         g.endFill();g.beginFill(0xffffff,0.92);
-         g.drawEllipse(x+14*s,y+3*s,35*s,32*s);
-         g.endFill();g.beginFill(0xffffff,0.92);
-         g.drawEllipse(x+39*s,y,39*s,35*s);
-         g.endFill();g.beginFill(0xffffff,0.92);
-         g.drawEllipse(x+64*s,y+10*s,29*s,24*s);
+         var sprite:Sprite = new Sprite();
+         sprite.x = x;
+         sprite.y = y;
+         sprite.mouseEnabled = false;
+         var g:Graphics = sprite.graphics;
+         g.beginFill(0xF1F8FF);
+         g.moveTo(0,25*s);
+         g.curveTo(0,17*s,15*s,16*s);
+         g.curveTo(19*s,6*s,32*s,7*s);
+         g.curveTo(37*s,7*s,41*s,9*s);
+         g.curveTo(50*s,-6*s,66*s,2*s);
+         g.curveTo(73*s,5*s,76*s,12*s);
+         g.curveTo(88*s,8*s,93*s,18*s);
+         g.curveTo(100*s,20*s,100*s,26*s);
+         g.curveTo(99*s,37*s,52*s,37*s);
+         g.curveTo(4*s,37*s,0,25*s);
          g.endFill();
+         return sprite;
       }
 
-      private function windowArt(g:Graphics, x:Number, y:Number) : void
+      private static function windowArt(g:Graphics, x:Number, y:Number) : void
       {
          // Frames and reflected glass replace the original blank panes.
          g.lineStyle();
@@ -105,14 +120,19 @@ package com.whatthefawk.rendering
          g.lineStyle(1.5,0x68503b);g.beginFill(0xf6dfb2);g.drawRoundRect(x-4,y+61,128,7,2);g.endFill();
       }
 
-      private function createRemasterEnvironment() : Sprite
+      public static function createRemasterEnvironment(clouds:Array=null) : Sprite
       {
          var root:Sprite = new Sprite();
          var g:Graphics = root.graphics;
          var m:Matrix = new Matrix();m.createGradientBox(854,480,Math.PI/2);
          g.beginGradientFill(GradientType.LINEAR,[0x2585d7,0xb8e5f4],[1,1],[0,255],m);
          g.drawRect(0,0,854,480);g.endFill();
-         this.cloud(g,22,63,1.15);this.cloud(g,255,42,0.7);this.cloud(g,491,77,0.95);this.cloud(g,647,38,1.25);
+         var skyClouds:Array = [createCloud(22,63,1.15),createCloud(255,42,0.7),createCloud(491,77,0.95),createCloud(647,38,1.25)];
+         for each(var skyCloud:Sprite in skyClouds)
+         {
+            root.addChild(skyCloud);
+            if(clouds!=null)clouds.push(skyCloud);
+         }
          // Distant foliage stays below the combat silhouette.
          for(var shrub:int=0;shrub<28;shrub++)
          {
@@ -152,8 +172,8 @@ package com.whatthefawk.rendering
          g.drawRoundRect(39,218,25,10,3);g.drawRoundRect(39,230,39,10,3);
          g.drawRoundRect(278,253,24,10,3);g.drawRoundRect(292,241,25,10,3);
          g.drawRoundRect(458,314,29,10,3);g.drawRoundRect(444,326,43,10,3);g.endFill();
-         this.windowArt(g,70,228);this.windowArt(g,330,228);
-         this.windowArt(g,70,330);this.windowArt(g,330,330);
+         windowArt(g,70,228);windowArt(g,330,228);
+         windowArt(g,70,330);windowArt(g,330,330);
          // Door and inset panels.
          g.lineStyle(2.5,0x5a3927);g.beginFill(0xb8733e);g.drawRect(233,337,59,89);g.endFill();
          g.lineStyle(2,0x62412a);g.beginFill(0x98592e);g.drawRect(239,343,47,83);g.endFill();
@@ -205,6 +225,7 @@ package com.whatthefawk.rendering
       {
          this.m_renderSurface.removeChild(this.m_environment);
          this.m_environment = null;
+         this.m_clouds = [];
          this.m_canvasBitmapData.dispose();
          this.m_renderSurface.removeChild(this.m_canvasBitmap);
          this.m_blankBitmapData = null;
