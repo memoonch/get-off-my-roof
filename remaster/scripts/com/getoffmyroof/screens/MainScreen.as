@@ -32,6 +32,11 @@ package com.getoffmyroof.screens
       private var menuLayer:Sprite;
       private var menuClouds:Array = [];
       private var cloudTime:Number = 0;
+      private var roofBirds:Array = [];
+      private var roofFeather:Sprite;
+      private var homeowner:Sprite;
+      private var homeownerLids:Sprite;
+      private var playHovered:Boolean = false;
       private var nativeButtons:Array = [];
       public var btn_credits:btn_credits_class;
       
@@ -152,7 +157,43 @@ package com.getoffmyroof.screens
          {
             cloud.art.x = cloud.origin+cloud.range*Math.sin(this.cloudTime*cloud.speed+cloud.phase);
          }
+         this.animateMenuCharacters();
+         this.animateRoofFeather();
+      }
 
+      private function animateRoofFeather() : void
+      {
+         // Release a feather just as the middle bird reaches the top of its hop.
+         var age:Number = (this.cloudTime - 1.5) % (2*Math.PI/0.72);
+         this.roofFeather.visible = age >= 0 && age < 3.1;
+         if(!this.roofFeather.visible)return;
+
+         this.roofFeather.x = 405 + 39*age + 8*Math.sin(4*age);
+         this.roofFeather.y = 133 + 8*age + 5*age*age + 3*Math.sin(5*age);
+         this.roofFeather.rotation = 21*age + 24*Math.sin(5*age);
+         this.roofFeather.scaleX = 0.72 + 0.28*Math.cos(7*age);
+         this.roofFeather.alpha = 0.78*Math.min(1,age*7,(3.1-age)*1.6);
+      }
+
+      private function animateMenuCharacters() : void
+      {
+         var time:Number = this.cloudTime;
+         var peck:Number = Math.pow(Math.max(0,Math.sin(time*1.35+0.4)),20);
+         var shuffle:Number = Math.pow(Math.max(0,Math.sin(time*1.02+2)),24);
+         var hop:Number = Math.pow(Math.max(0,Math.sin(time*0.72+0.5)),28);
+         var reaction:Number = Math.pow(Math.max(0,Math.sin(time*0.72+0.34)),12);
+         this.roofBirds[0].rotation = 1.5*Math.sin(time*2.4)+12*peck;
+         this.roofBirds[0].scaleY = 1-0.12*peck;
+         this.roofBirds[1].y = 145-6*hop;
+         this.roofBirds[1].scaleX = 1+0.08*hop;
+         this.roofBirds[1].scaleY = 1-0.05*hop;
+         this.roofBirds[2].x = 464+5*shuffle;
+         this.roofBirds[2].y = 157-shuffle;
+         this.roofBirds[2].rotation = -2*Math.sin(time*2+1)-5*shuffle-(this.playHovered?5:0);
+         this.homeowner.rotation = 0.6*Math.sin(time*1.65)-2.4*reaction;
+         this.homeowner.scaleY = 1+0.007*Math.sin(time*1.65);
+         this.homeownerLids.visible = (time+1.1)%4.7<0.13;
+         this.nativeButtons[0].art.y = this.playHovered?13:16;
       }
       
       private function onAchievementsClick(param1:Event) : void
@@ -167,6 +208,10 @@ package com.getoffmyroof.screens
          if(this.menuLayer!=null && this.menuLayer.parent!=null)this.menuLayer.parent.removeChild(this.menuLayer);
          this.menuLayer=null;
          this.menuClouds=[];
+         this.roofBirds=[];
+         this.roofFeather=null;
+         this.homeowner=null;
+         this.homeownerLids=null;
          this.m_audioManager = null;
          this.m_screenManager = null;
          this.m_gameLevelManager = null;
@@ -188,7 +233,7 @@ package com.getoffmyroof.screens
       }
       
 
-      private function addMenuArt(index:int,x:Number,y:Number,w:Number,h:Number) : void
+      private function addMenuArt(index:int,x:Number,y:Number,w:Number,h:Number) : Sprite
       {
          var art:Sprite;
          if(index==0)art=new fog.as3.FogDevAssets_MiniLogoClass();
@@ -197,6 +242,7 @@ package com.getoffmyroof.screens
          this.menuLayer.addChild(art);
          var scale:Number=Math.min(w/art.width,h/art.height);art.scaleX=art.scaleY=scale;
          art.x=x+(w-art.width)/2;art.y=y+(h-art.height)/2;art.mouseEnabled=false;art.mouseChildren=false;
+         return art;
       }
 
       private function menuText(parent:Sprite,value:String,x:Number,y:Number,w:Number,size:int) : TextField
@@ -248,6 +294,13 @@ package com.getoffmyroof.screens
                art.bitmapData = frame;
                art.scaleX = art.scaleY = (kind==0?65:47)/96;
             }
+            for(var bird:int=0; bird<roofBirds.length; bird++)
+            {
+               var birdFrame:BitmapData = new BitmapData(160,150,true,0);
+               birdFrame.copyPixels(atlas,new Rectangle(bird*160,96,160,150),new Point());
+               var body:Bitmap = Bitmap(roofBirds[bird].getChildAt(0));
+               body.bitmapData = birdFrame;
+            }
             loader.unload();
          });
          loader.loadBytes(bytes);
@@ -263,8 +316,8 @@ package com.getoffmyroof.screens
          button.addChild(art);
          this.menuText(button,value,kind==0?73:53,kind==0?20:15,kind==0?177:203,kind==0?43:20);
          var self:MainScreen=this;
-         button.addEventListener(MouseEvent.ROLL_OVER,function(event:MouseEvent):void{self.drawMenuPlate(button,260,h,false,1,kind==0);});
-         button.addEventListener(MouseEvent.ROLL_OUT,function(event:MouseEvent):void{self.drawMenuPlate(button,260,h,false,0,kind==0);});
+         button.addEventListener(MouseEvent.ROLL_OVER,function(event:MouseEvent):void{if(kind==0)self.playHovered=true;self.drawMenuPlate(button,260,h,false,1,kind==0);});
+         button.addEventListener(MouseEvent.ROLL_OUT,function(event:MouseEvent):void{if(kind==0)self.playHovered=false;self.drawMenuPlate(button,260,h,false,0,kind==0);});
          button.addEventListener(MouseEvent.MOUSE_DOWN,function(event:MouseEvent):void{self.drawMenuPlate(button,260,h,false,2,kind==0);});
          button.addEventListener(MouseEvent.MOUSE_UP,function(event:MouseEvent):void{self.drawMenuPlate(button,260,h,false,1,kind==0);});
          button.addEventListener(MouseEvent.CLICK,handler,false,0,true);this.nativeButtons.push({button:button,handler:handler,art:art});
@@ -286,9 +339,13 @@ package com.getoffmyroof.screens
          this.addMenuCloud(22,177,0.95,21,0.19,0);
          this.addMenuCloud(290,30,0.76,24,0.22,0.6);
          this.addMenuCloud(441,10,1.12,25,0.17,0.2);
+         this.addRoofBird(309,167,530,201);
+         this.addRoofBird(390,145,681,143);
+         this.addRoofBird(464,157,860,177);
+         this.addRoofFeather();
          this.addMenuArt(2,8,9,280,162);
          this.menuLayer.graphics.beginFill(0x3C3024,0.22);this.menuLayer.graphics.drawEllipse(106,465,145,10);this.menuLayer.graphics.endFill();
-         this.addMenuArt(1,84,230,200,245);
+         this.addHomeowner();
          var panel:Sprite=new Sprite();panel.x=555;panel.y=12;this.drawMenuPlate(panel,290,456,true);this.menuLayer.addChild(panel);
          this.addMenuButton("PLAY",0,46,98,this.onPlayGameClick);
          this.addMenuButton("PLAYER SETUP",1,165,60,this.onPlayerSetupClick);
@@ -297,6 +354,60 @@ package com.getoffmyroof.screens
          this.addMenuButton("OPTIONS",4,375,60,this.onOptionsClick);
          this.loadButtonArtwork();
 
+      }
+
+      private function addRoofBird(x:Number,y:Number,sourceX:Number,sourceY:Number) : void
+      {
+         var pivot:Sprite = new Sprite();
+         pivot.x=x;pivot.y=y;pivot.mouseEnabled=false;pivot.mouseChildren=false;
+         var bird:Bitmap = new Bitmap(null,"auto",true);
+         bird.scaleX=bird.scaleY=480/941;
+         bird.x=sourceX*bird.scaleX-x;bird.y=sourceY*bird.scaleY-y;
+         pivot.addChild(bird);this.menuLayer.addChild(pivot);this.roofBirds.push(pivot);
+      }
+
+      private function addRoofFeather() : void
+      {
+         var feather:Sprite = new Sprite();
+         feather.mouseEnabled=false;
+         feather.visible=false;
+         feather.graphics.lineStyle(0.9,0x54483D);
+         feather.graphics.beginFill(0xC5B9AA);
+         feather.graphics.moveTo(-7,5);
+         feather.graphics.curveTo(-7,-3,7,-6);
+         feather.graphics.curveTo(8,1,1,4);
+         feather.graphics.lineTo(0,2);
+         feather.graphics.curveTo(-2,5,-7,5);
+         feather.graphics.endFill();
+         feather.graphics.moveTo(-8,7);
+         feather.graphics.curveTo(-3,1,4,-3);
+         this.menuLayer.addChild(feather);
+         this.roofFeather=feather;
+      }
+
+      private function addHomeowner() : void
+      {
+         var art:Sprite = this.addMenuArt(1,84,230,200,245);
+         this.homeowner = new Sprite();
+         this.homeowner.x=184;this.homeowner.y=472;
+         this.homeowner.mouseEnabled=false;this.homeowner.mouseChildren=false;
+         this.menuLayer.addChild(this.homeowner);
+         art.x-=this.homeowner.x;art.y-=this.homeowner.y;
+         this.homeowner.addChild(art);
+         this.homeownerLids = new Sprite();
+         this.homeownerLids.visible=false;
+         this.homeownerLids.graphics.lineStyle(4,0x22160D);
+         this.homeownerLids.graphics.beginFill(0xFDA656);
+         this.homeownerLids.graphics.moveTo(225,184);
+         this.homeownerLids.graphics.lineTo(294,166);
+         this.homeownerLids.graphics.curveTo(312,209,267,219);
+         this.homeownerLids.graphics.curveTo(234,225,225,184);
+         this.homeownerLids.graphics.moveTo(300,164);
+         this.homeownerLids.graphics.lineTo(351,139);
+         this.homeownerLids.graphics.curveTo(365,160,357,176);
+         this.homeownerLids.graphics.curveTo(316,201,300,164);
+         this.homeownerLids.graphics.endFill();
+         art.addChild(this.homeownerLids);
       }
 
       private function onOptionsClick(param1:Event) : void

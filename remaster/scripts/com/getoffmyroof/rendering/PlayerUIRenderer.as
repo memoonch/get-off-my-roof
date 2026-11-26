@@ -44,6 +44,7 @@ package com.getoffmyroof.rendering
       private static var loaders:Array = [];
       private static var started:Boolean = false;
       private static var iconsStarted:Boolean = false;
+      private static var pointsCoinStarted:Boolean = false;
       private static var iconFrames:Array = [];
       private var m_hud:Sprite;
       private var m_hearts:Array = [];
@@ -382,6 +383,11 @@ package com.getoffmyroof.rendering
 
       public static function makeHudSprite(kind:int,extent:Number) : Sprite
       {
+         if(kind==6 && !pointsCoinStarted)
+         {
+            pointsCoinStarted=true;
+            loadImage(6,"__POINTS_COIN_BASE64__");
+         }
          if(!iconsStarted)
          {
             iconsStarted=true;
@@ -392,6 +398,14 @@ package com.getoffmyroof.rendering
          var current:int=-1;
          sprite.addEventListener(Event.ENTER_FRAME,function(event:Event):void
          {
+            if(kind==6)
+            {
+               if(current<0 && data[6]!=null)
+               {
+                  image.bitmapData=data[6];image.width=extent;image.height=extent;current=6;
+               }
+               return;
+            }
             var small:Boolean=sprite.stage==null || sprite.stage.displayState=="normal";
             var source:int=small?5:4;var edge:int=small?32:128;
             if(data[source]==null)return;
@@ -410,7 +424,13 @@ package com.getoffmyroof.rendering
 
       private function statusIcon(parent:Sprite,kind:int) : void
       {
-         var icon:Sprite=makeHudSprite(kind,26);icon.x=5;icon.y=10;parent.addChild(icon);
+         var icon:Sprite=kind==2 ? makePointsCoin(27) : makeHudSprite(kind,26);
+         icon.x=5;icon.y=10;parent.addChild(icon);
+      }
+
+      public static function makePointsCoin(size:Number) : Sprite
+      {
+         return makeHudSprite(6,size);
       }
 
       private function createHud() : void

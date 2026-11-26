@@ -48,6 +48,10 @@ package com.getoffmyroof.screens
       private var thumb:Sprite;
       private var menuButton:Sprite;
       private var scrollPosition:Number=0;
+      private var scrollOverflow:Number=0;
+      private static const GRID_WIDTH:Number = 674;
+      private static const GRID_HEIGHT:Number = 330;
+      private static const HOVER_MARGIN:Number = 4;
       
       private var m_buttonSpacing:int = 8;
       
@@ -242,10 +246,11 @@ package com.getoffmyroof.screens
             _loc7_++;
          }
          this.scroll_content.addChild(_loc3_);
-         _loc3_.x = this.scroll_mask.width / 2 - _loc3_.width / 2;
+         _loc3_.x = GRID_WIDTH / 2 - _loc3_.width / 2;
          _loc3_.y = 1;
+         this.scrollOverflow = Math.max(0,_loc3_.getBounds(this.scroll_content).bottom - GRID_HEIGHT);
          this.scroll_content.mask=this.scroll_mask;
-         if(nextLevelButton!=null){nextLevelButton.markPlayNext();var overflow:Number=Math.max(0,scroll_content.height-330);this.applyScroll(overflow>0?Math.max(0,nextLevelButton.y-114)/overflow:0);}
+         if(nextLevelButton!=null){nextLevelButton.markPlayNext();this.applyScroll(scrollOverflow>0?Math.max(0,nextLevelButton.y-114)/scrollOverflow:0);}
          addEventListener(Event.ADDED_TO_STAGE,this.onSkinAdded,false,0,true);
       }
       
@@ -297,7 +302,9 @@ package com.getoffmyroof.screens
          skin=new Sprite();addChild(skin);var background:Sprite=new fog.as3.FogDevPreloader_LogoStill();background.width=853.3333333;background.height=480;background.mouseEnabled=false;skin.addChild(background);
          panel(60,38,740,438,true);caption(panel(204,8,446,62),"LEVEL SELECTION",446,32);
          scroll_content=new MovieClip();scroll_content.x=78;scroll_content.y=86;skin.addChild(scroll_content);
-         scroll_mask=new MovieClip();scroll_mask.x=78;scroll_mask.y=86;scroll_mask.graphics.beginFill(0);scroll_mask.graphics.drawRect(0,0,674,330);scroll_mask.graphics.endFill();skin.addChild(scroll_mask);
+         scroll_mask=new MovieClip();scroll_mask.x=78;scroll_mask.y=86;scroll_mask.graphics.beginFill(0);
+         scroll_mask.graphics.drawRect(-HOVER_MARGIN,-HOVER_MARGIN,GRID_WIDTH+2*HOVER_MARGIN,GRID_HEIGHT+2*HOVER_MARGIN);
+         scroll_mask.graphics.endFill();skin.addChild(scroll_mask);
          scroll_area=scroll_mask;
          var rail:Sprite=panel(762,87,17,330);rail.buttonMode=true;rail.addEventListener(MouseEvent.MOUSE_DOWN,this.onRailDown,false,0,true);
          thumb=panel(762,87,17,104);thumb.buttonMode=true;thumb.addEventListener(MouseEvent.MOUSE_DOWN,this.onThumbDown,false,0,true);
@@ -305,7 +312,7 @@ package com.getoffmyroof.screens
          menuButton.addEventListener(MouseEvent.ROLL_OVER,function(e:MouseEvent):void{plate.alpha=0.78;});menuButton.addEventListener(MouseEvent.ROLL_OUT,function(e:MouseEvent):void{plate.alpha=1;});menuButton.addEventListener(MouseEvent.MOUSE_DOWN,function(e:MouseEvent):void{plate.alpha=0.58;});menuButton.addEventListener(MouseEvent.MOUSE_UP,function(e:MouseEvent):void{plate.alpha=0.78;});
       }
       private function onSkinAdded(event:Event) : void {removeEventListener(Event.ADDED_TO_STAGE,this.onSkinAdded);stage.addEventListener(MouseEvent.MOUSE_WHEEL,this.onWheel,false,0,true);}
-      private function applyScroll(value:Number) : void {scrollPosition=Math.max(0,Math.min(1,value));thumb.y=87+scrollPosition*226;scroll_content.y=86-scrollPosition*Math.max(0,scroll_content.height-330);}
+      private function applyScroll(value:Number) : void {scrollPosition=Math.max(0,Math.min(1,value));thumb.y=87+scrollPosition*226;scroll_content.y=86-scrollPosition*scrollOverflow;}
       private function onWheel(event:MouseEvent) : void {if(scroll_mask.getRect(stage).contains(stage.mouseX,stage.mouseY))this.applyScroll(scrollPosition-event.delta*0.07);}
       private function onRailDown(event:MouseEvent) : void {this.applyScroll((skin.mouseY-87-52)/226);}
       private function onThumbDown(event:MouseEvent) : void {thumb.startDrag(false,new Rectangle(762,87,0,226));stage.addEventListener(MouseEvent.MOUSE_MOVE,this.onThumbMove,false,0,true);stage.addEventListener(MouseEvent.MOUSE_UP,this.onThumbUp,false,0,true);}

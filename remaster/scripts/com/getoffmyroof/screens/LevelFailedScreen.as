@@ -4,6 +4,13 @@ package com.getoffmyroof.screens
    import flash.text.TextField;
    import flash.text.TextFormat;
    import flash.display.Sprite;
+   import flash.display.Bitmap;
+   import flash.display.BitmapData;
+   import flash.display.Loader;
+   import flash.events.Event;
+   import flash.geom.Point;
+   import flash.geom.Rectangle;
+   import flash.utils.ByteArray;
    import flash.geom.Matrix;
    import flash.events.MouseEvent;
    import com.getoffmyroof.ui.GameButton;
@@ -37,6 +44,95 @@ package com.getoffmyroof.screens
       }
 
       private var animatedItems:Array=[];
+      private var badgeBird:Sprite;
+      private var badgeFeather:Sprite;
+      private var badgeTime:Number=0;
+      private static const ROOF_PERCH_Y:Number=5;
+
+      override public function update(elapsed:int) : void
+      {
+         super.update(elapsed);
+         this.badgeTime += elapsed/1000;
+         var phase:Number=(this.badgeTime+2.8)%4.5;
+         var hop:Number=phase<0.65 ? Math.sin(Math.PI*phase/0.65) : 0;
+         this.badgeBird.y=ROOF_PERCH_Y-8*hop;
+         this.badgeBird.rotation=-6*hop;
+         var drift:Number=phase-0.18;
+         this.badgeFeather.visible=drift>0 && drift<1.8;
+         if(this.badgeFeather.visible)
+         {
+            this.badgeFeather.x=14+13*drift+3*Math.sin(drift*8);
+            this.badgeFeather.y=-28+21*drift;
+            this.badgeFeather.rotation=28*Math.sin(drift*7)+35*drift;
+            this.badgeFeather.alpha=Math.min(1,drift*8,(1.8-drift)*3);
+         }
+      }
+
+      private function roofOverrunBadge() : Sprite
+      {
+         var badge:Sprite=new Sprite();
+         badge.mouseEnabled=false;badge.mouseChildren=false;
+         var bird:Sprite=new Sprite();
+         bird.y=ROOF_PERCH_Y;
+         badge.addChild(bird);
+         this.badgeBird=bird;
+         this.loadBadgeArtwork(badge,bird);
+
+         var feather:Sprite=new Sprite();
+         feather.visible=false;
+         feather.graphics.lineStyle(1,0x594A42);
+         feather.graphics.beginFill(0xC9BDB0);
+         feather.graphics.moveTo(-5,4);
+         feather.graphics.curveTo(-6,-3,6,-5);
+         feather.graphics.curveTo(6,3,-5,4);
+         feather.graphics.endFill();
+         feather.graphics.moveTo(-6,6);feather.graphics.lineTo(3,-2);
+         badge.addChild(feather);
+         this.badgeFeather=feather;
+         return badge;
+      }
+      private function loadBadgeArtwork(badge:Sprite,bird:Sprite) : void
+      {
+         var encoded:String="__ROOF_OVERRUN_BASE64__";
+         var alphabet:String="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+         var bytes:ByteArray=new ByteArray();
+         var value:uint=0;
+         var bits:int=0;
+         for(var i:int=0;i<encoded.length;i++)
+         {
+            var digit:int=alphabet.indexOf(encoded.charAt(i));
+            if(digit<0)continue;
+            value=(value<<6)|digit;
+            bits+=6;
+            if(bits>=8)
+            {
+               bits-=8;
+               bytes.writeByte((value>>bits)&255);
+            }
+         }
+         bytes.position=0;
+         var loader:Loader=new Loader();
+         loader.contentLoaderInfo.addEventListener(Event.COMPLETE,function(event:Event):void
+         {
+            var art:BitmapData=Bitmap(loader.content).bitmapData;
+            var roofData:BitmapData=new BitmapData(224,224,true,0);
+            roofData.copyPixels(art,new Rectangle(0,0,224,224),new Point());
+            var roof:Bitmap=new Bitmap(roofData,"auto",true);
+            roof.width=roof.height=106;
+            roof.x=roof.y=-53;
+            badge.addChildAt(roof,0);
+            var birdData:BitmapData=new BitmapData(101,112,true,0);
+            birdData.copyPixels(art,new Rectangle(224,0,101,112),new Point());
+            var pigeon:Bitmap=new Bitmap(birdData,"auto",true);
+            pigeon.scaleX=pigeon.scaleY=0.42;
+            // Anchor the hop and tilt at the feet.
+            pigeon.x=-28;pigeon.y=-46;
+            bird.addChild(pigeon);
+            loader.unload();
+         });
+         loader.loadBytes(bytes);
+      }
+
       private function reveal(item:Sprite,delay:Number) : void {
          animatedItems.push(item);TweenMax.from(item,0.35,{"y":item.y+12,"alpha":0,"delay":delay,"ease":Quad.easeOut});
       }
@@ -92,10 +188,8 @@ package com.getoffmyroof.screens
          var board:Sprite=new Sprite();board.x=146;board.y=35;this.resultPlate(board,560,410,true);layer.addChild(board);
          var header:Sprite=new Sprite();header.x=174;header.y=47;this.resultPlate(header,504,53);layer.addChild(header);this.resultText(header,"GAME OVER",0,5,504,30);this.reveal(header,0.05);
          this.resultText(layer,"One more try. Take back your roof!",174,103,504,17);
-         var badge:Sprite=new Sprite();badge.x=256;badge.y=191;layer.addChild(badge);
-         badge.graphics.lineStyle(3,0x653713);badge.graphics.beginFill(0xF7D799);badge.graphics.drawCircle(0,0,52);badge.graphics.endFill();
-         badge.graphics.beginFill(0xCE7540);badge.graphics.drawRect(-29,-10,58,40);badge.graphics.endFill();badge.graphics.beginFill(0xA64F2C);badge.graphics.moveTo(-37,-10);badge.graphics.lineTo(0,-39);badge.graphics.lineTo(37,-10);badge.graphics.lineTo(-37,-10);badge.graphics.endFill();
-         badge.graphics.beginFill(0x653713);badge.graphics.drawRect(-7,8,14,22);badge.graphics.endFill();badge.graphics.lineStyle(5,0xC34B31);badge.graphics.moveTo(-33,36);badge.graphics.lineTo(33,-36);this.reveal(badge,0.2);
+         var badge:Sprite=this.roofOverrunBadge();badge.x=256;badge.y=191;layer.addChild(badge);
+         this.reveal(badge,0.2);
          this.resultText(layer,"ROOF OVERRUN",172,254,168,16);
          this.resultRow(layer,"Points",this.txt_points,136);this.resultRow(layer,"High Combo",this.txt_combo,184);this.resultRow(layer,"Time",this.txt_time,232);
          this.resultButton(layer,"TRY AGAIN",174,294,504,48,this.onReplayLevelClick,true);

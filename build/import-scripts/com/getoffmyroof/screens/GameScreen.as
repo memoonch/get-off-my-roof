@@ -77,6 +77,7 @@ package com.getoffmyroof.screens
       private var m_saveLoadManager:SaveLoadManager;
       
       private var m_countdownAnimation:MovieClip;
+      private var m_countdownFinished:Boolean = false;
       
       private var m_gameFactory:GameFactory;
       
@@ -156,6 +157,8 @@ package com.getoffmyroof.screens
          this.m_audioManager.play(_loc2_,100,0.5,0,"LevelMusic");
          this.m_countdownAnimation.removeEventListener(Event.COMPLETE,this.onLevelCountdownEnd);
          removeChild(this.m_countdownAnimation);
+         Input.instance.isMousePressed = false;
+         this.m_countdownFinished = true;
          Log.Play();
          Log.LevelCounterMetric("Played",this.m_gameLevelManager.currentLevel.id);
          if(this.m_gameLevelManager.currentLevel.id == "level001")
@@ -470,6 +473,7 @@ package com.getoffmyroof.screens
       
       public function onLevelCountdownStart(param1:Event) : void
       {
+         this.m_countdownFinished = false;
          this.m_fps.reset();
          this.m_rewardSystem.reset();
          this.m_rewardSystem.unlock();
@@ -479,6 +483,11 @@ package com.getoffmyroof.screens
          this.m_countdownAnimation.addEventListener(Event.COMPLETE,this.onLevelCountdownEnd,false,0,true);
       }
       
+      public function get canThrowProjectile() : Boolean
+      {
+         return this.m_countdownFinished && !this.m_isPaused && !this.m_isComplete;
+      }
+
       public function get isPaused() : Boolean
       {
          return this.m_isPaused;

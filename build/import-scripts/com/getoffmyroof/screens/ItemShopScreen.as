@@ -4,6 +4,7 @@ package com.getoffmyroof.screens
    import com.getoffmyroof.engine.GameComponents;
    import com.getoffmyroof.inventory.Inventory;
    import com.getoffmyroof.inventory.Item;
+   import com.getoffmyroof.rendering.PlayerUIRenderer;
    import com.getoffmyroof.rewards.PlayerRewards;
    import com.getoffmyroof.save.SaveLoadManager;
    import com.getoffmyroof.shop.ShopEvent;
@@ -107,10 +108,24 @@ package com.getoffmyroof.screens
          super.dispose();
       }
       
-      private function pauseText(parent:Sprite,value:String,px:Number,py:Number,w:Number,size:int) : void
+      private function pauseText(parent:Sprite,value:String,px:Number,py:Number,w:Number,size:int) : TextField
       {
          var text:TextField=new TextField();text.defaultTextFormat=new TextFormat("Roof HUD",size,0x3C210E,true,null,null,null,null,"center");
          text.embedFonts=true;text.antiAliasType="advanced";text.gridFitType="pixel";text.x=px;text.y=py;text.width=w;text.height=size+12;text.text=value;text.selectable=false;text.mouseEnabled=false;parent.addChild(text);
+         return text;
+      }
+
+      private function priceLabel(parent:Sprite,value:int,x:Number,y:Number,width:Number,size:int) : void
+      {
+         var coinSize:Number = size + 4;
+         var label:TextField = this.pauseText(parent,formatPoints(value),x,y,width,size);
+         var textWidth:Number = Math.ceil(label.textWidth) + 4;
+         var coin:Sprite = PlayerUIRenderer.makePointsCoin(coinSize);
+         coin.x = x + (width - coinSize - textWidth - 3) / 2;
+         coin.y = y + 1;
+         label.x = coin.x + coinSize + 3;
+         label.width = textWidth;
+         parent.addChild(coin);
       }
 
       private function pausePlate(panel:Sprite,w:Number,h:Number,wood:Boolean=false,state:int=0) : void
@@ -128,7 +143,10 @@ package com.getoffmyroof.screens
       private var page:int=0;
       private var filtered:Array=[];
       private function shopButton(parent:Sprite,title:String,px:Number,py:Number,w:Number,h:Number,handler:Function) : GameButton {
-         var button:GameButton=new GameButton();button.x=px;button.y=py;this.pausePlate(button,w,h);this.pauseText(button,title,0,3,w,17);parent.addChild(button);button.addEventListener(MouseEvent.CLICK,handler);return button;
+         var button:GameButton=new GameButton();button.x=px;button.y=py;this.pausePlate(button,w,h);
+         var label:TextField=this.pauseText(button,title,0,0,w,17);
+         label.y=Math.round((h-label.textHeight-4)/2);
+         parent.addChild(button);button.addEventListener(MouseEvent.CLICK,handler);return button;
       }
       private function shopIcon(parent:Sprite,item:Item,px:Number,py:Number,w:Number,h:Number) : void {
          if(!Assets[item.icon])return;var icon:Sprite=new Assets[item.icon]();var bounds:Rectangle=icon.getBounds(icon);var scale:Number=Math.min(w/Math.max(1,bounds.width),h/Math.max(1,bounds.height));icon.scaleX=icon.scaleY=scale;icon.x=px+(w-bounds.width*scale)/2-bounds.x*scale;icon.y=py+(h-bounds.height*scale)/2-bounds.y*scale;icon.mouseEnabled=false;parent.addChild(icon);
@@ -141,22 +159,30 @@ package com.getoffmyroof.screens
          stop();x=0;y=0;if(shopSkin!=null)removeChild(shopSkin);else for(var hide:int=0;hide<numChildren;hide++)getChildAt(hide).visible=false;
          shopSkin=new Sprite();addChild(shopSkin);
          var bg:Sprite=new fog.as3.FogDevPreloader_LogoStill();bg.width=853.333333;bg.height=480;bg.mouseEnabled=false;shopSkin.addChild(bg);
-         var board:Sprite=new Sprite();board.x=12;board.y=12;this.pausePlate(board,829,456,true);shopSkin.addChild(board);
-         this.pauseText(shopSkin,"THE TOOL SHED",25,17,490,29);var wallet:Sprite=new Sprite();wallet.x=536;wallet.y=22;this.pausePlate(wallet,292,43);shopSkin.addChild(wallet);this.pauseText(wallet,formatPoints(m_playerController.rewards.totalPoints)+" POINTS",0,5,292,22);
+         var board:Sprite=new Sprite();board.x=12;board.y=12;this.pausePlate(board,829,462,true);shopSkin.addChild(board);
+         this.pauseText(shopSkin,"THE TOOL SHED",25,17,490,29);var wallet:Sprite=new Sprite();wallet.x=536;wallet.y=22;this.pausePlate(wallet,292,43);shopSkin.addChild(wallet);this.priceLabel(wallet,m_playerController.rewards.totalPoints,0,5,292,22);
          this.categoryButton("All","all",26,150);this.categoryButton("Melee","melee",186,150);this.categoryButton("Projectiles","projectile",346,166);
          filtered=[];for each(var item:Item in m_globalInventory.items)if(category=="all" || item.type==category)filtered.push(item);
          if(chosen==null && filtered.length>0)chosen=filtered[0];
-         page=Math.max(0,Math.min(page,Math.max(0,Math.ceil(filtered.length/9)-1)));
+         var pageCount:int=Math.ceil(filtered.length/9);
+         page=Math.max(0,Math.min(page,pageCount-1));
          for(var i:int=page*9;i<Math.min(filtered.length,page*9+9);i++){
             item=filtered[i];var n:int=i-page*9;var card:GameButton=this.shopButton(shopSkin,"",26+(n%3)*164,96+int(n/3)*101,156,94,this.selectionHandler(item));
             this.pauseText(card,item.name,3,3,150,14);this.shopIcon(card,item,10,22,136,47);
-            var owned:Boolean=m_playerController.inventory.hasItem(item.id);this.pauseText(card,owned?(m_playerController.equipment.isEquipped(item.id)?"EQUIPPED":"OWNED"):formatPoints(item.value)+" pts",2,68,152,14);
+            var owned:Boolean=m_playerController.inventory.hasItem(item.id);
+            if(owned)this.pauseText(card,m_playerController.equipment.isEquipped(item.id)?"EQUIPPED":"OWNED",2,68,152,14);
+            else this.priceLabel(card,item.value,2,68,152,14);
             if(owned){var badge:Sprite=new Sprite();badge.x=12;badge.y=77;card.addChild(badge);if(m_playerController.equipment.isEquipped(item.id)){badge.graphics.lineStyle(1,0x653713);badge.graphics.beginFill(0xF6C343);badge.graphics.drawCircle(0,0,7);badge.graphics.endFill();badge.graphics.lineStyle(2,0x653713);badge.graphics.moveTo(-4,0);badge.graphics.lineTo(-1,3);badge.graphics.lineTo(4,-3);}else{badge.graphics.lineStyle(2.5,0x527E32);badge.graphics.moveTo(-4,0);badge.graphics.lineTo(-1,3);badge.graphics.lineTo(5,-4);}}
             if(chosen!=null && chosen.id==item.id){card.graphics.lineStyle(3.5,0xC88A0E);card.graphics.drawRoundRect(1,1,154,92,18);}
             else if(owned){card.graphics.lineStyle(2,0x61813A);card.graphics.drawRoundRect(2,2,152,90,18);}
          }
-         if(page>0)this.shopButton(shopSkin,"<",26,407,50,29,this.previousPage);this.pauseText(shopSkin,"Page "+(page+1)+" / "+Math.max(1,Math.ceil(filtered.length/9)),80,407,378,16);if(page+1<Math.ceil(filtered.length/9))this.shopButton(shopSkin,">",462,407,50,29,this.nextPage);
-         this.shopButton(shopSkin,"Main Menu",282,439,290,29,this.onMainMenuClick);
+         if(pageCount>1)
+         {
+            if(page>0)this.shopButton(shopSkin,"<",26,407,50,29,this.previousPage);
+            this.pauseText(shopSkin,"Page "+(page+1)+" / "+pageCount,80,407,378,16);
+            if(page+1<pageCount)this.shopButton(shopSkin,">",462,407,50,29,this.nextPage);
+         }
+         this.shopButton(shopSkin,"Main Menu",322,440,209,26,this.onMainMenuClick);
          if(chosen==null && filtered.length>0)chosen=filtered[0];this.showPreview();
       }
       private function previousPage(e:MouseEvent) : void {page--;this.initItemShop();}
@@ -167,10 +193,15 @@ package com.getoffmyroof.screens
          var info:TextField=new TextField();info.defaultTextFormat=new TextFormat("Roof HUD",15,0x3C210E,true,null,null,null,null,"center");info.embedFonts=true;info.antiAliasType="advanced";info.multiline=true;info.wordWrap=true;info.x=18;info.y=146;info.width=256;info.height=87;info.htmlText=chosen.info;for(var descriptionSize:int=15;descriptionSize>=11 && info.textHeight>81;descriptionSize--){info.setTextFormat(new TextFormat("Roof HUD",descriptionSize,0x3C210E,true,null,null,null,null,"center"));}info.mouseEnabled=false;preview.addChild(info);
          var details:Array=[];if(chosen.damage!="")details.push("Damage: "+chosen.damage);if(chosen.reach!="")details.push("Reach: "+chosen.reach);if(chosen.explosionDamage!="")details.push("Blast: "+chosen.explosionDamage);if(chosen.direction!="")details.push("Direction: "+chosen.direction);
          for(var statIndex:int=0;statIndex<Math.min(4,details.length);statIndex++){
-            var stat:Sprite=new Sprite();stat.x=16+(statIndex%2)*133;stat.y=241+int(statIndex/2)*20;this.pausePlate(stat,125,19);preview.addChild(stat);this.pauseText(stat,String(details[statIndex]),0,-1,125,11);
+            var stat:Sprite=new Sprite();stat.x=16+(statIndex%2)*133;stat.y=235+int(statIndex/2)*24;
+            this.pausePlate(stat,125,19);preview.addChild(stat);
+            var statLabel:TextField=this.pauseText(stat,String(details[statIndex]),0,0,125,11);
+            statLabel.y=Math.round((19-statLabel.textHeight-4)/2);
          }
-         var owned:Boolean=m_playerController.inventory.hasItem(chosen.id);this.pauseText(preview,owned?"Already in your collection":formatPoints(chosen.value)+" points",12,281,268,14);
-         var affordable:Boolean=m_playerController.rewards.hasPoints(chosen.value);var action:GameButton=this.shopButton(preview,owned?"Equip in Player Setup":affordable?"BUY WEAPON":"NEED MORE POINTS",20,310,252,31,this.previewAction);if(!owned && !affordable){action.isEnabled=false;action.mouseEnabled=false;action.alpha=0.55;}
+         var owned:Boolean=m_playerController.inventory.hasItem(chosen.id);
+         if(owned)this.pauseText(preview,"Already in your collection",12,285,268,14);
+         else this.priceLabel(preview,chosen.value,12,285,268,14);
+         var affordable:Boolean=m_playerController.rewards.hasPoints(chosen.value);var action:GameButton=this.shopButton(preview,owned?"Equip in Player Setup":affordable?"BUY WEAPON":"CAN'T AFFORD",20,310,252,31,this.previewAction);if(!owned && !affordable){action.isEnabled=false;action.mouseEnabled=false;action.alpha=0.55;}
          TweenMax.from(preview,0.2,{"alpha":0,"ease":Quad.easeOut});
       }
       private function previewAction(e:MouseEvent) : void {if(chosen==null)return;if(m_playerController.inventory.hasItem(chosen.id)){m_screenManager.setScreen("PlayerSetupScreen");return;}this.onBuyItem(new ShopEvent(ShopEvent.BUY,{"item":chosen}));}

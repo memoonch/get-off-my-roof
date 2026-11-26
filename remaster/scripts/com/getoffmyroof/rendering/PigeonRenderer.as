@@ -18,6 +18,7 @@ package com.getoffmyroof.rendering
    import flash.geom.Point;
    import flash.geom.ColorTransform;
    import flash.utils.ByteArray;
+   import flash.utils.Dictionary;
    import com.getoffmyroof.engine.GameComponents;
    
    public class PigeonRenderer extends AnimationRenderer
@@ -28,6 +29,7 @@ package com.getoffmyroof.rendering
       private var m_pigeon:Pigeon;
       private static const FLIGHT_POSES:Array=[0,1,2,3,4,5,2,1];
       private static var s_frames:Array;
+      private static const poseBottoms:Dictionary = new Dictionary(true);
       private static var s_bossFrames:Array;
       private static var s_wideBossFrames:Array;
       private static var s_wideBossLoader:Loader;
@@ -364,10 +366,30 @@ package com.getoffmyroof.rendering
             }
             this.m_sprite.x = _container.x+106.6666667;
             this.m_sprite.y = _container.y;
+            if((id == "PigeonHop" || id == "PigeonIdle") && this.m_pigeon.currentPerch != null)this.alignFeetAtRidge();
             this.m_sprite.scaleX = _container.scaleX;
             this.m_sprite.scaleY = _container.scaleY;
             this.m_sprite.alpha = _container.alpha;
          }
+      }
+
+      private function alignFeetAtRidge() : void
+      {
+         // Match the two roof segments in HOUSE_1_XML around their junction.
+         var offset:Number = _container.x - 260;
+         var blend:Number = Math.min(1,Math.max(0,(42-Math.abs(offset))/18));
+         if(blend == 0)return;
+
+         var frame:BitmapData = this.m_spriteBitmap.bitmapData;
+         if(poseBottoms[frame] === undefined)
+         {
+            poseBottoms[frame] = frame.getColorBoundsRect(0xFF000000,0,false).bottom;
+         }
+         var footOffset:Number = (this.m_spriteBitmap.y + poseBottoms[frame]*this.m_spriteBitmap.scaleY)*_container.scaleY;
+         var roofY:Number = 115 + Math.abs(offset)*(offset < 0 ? 73/215 : 75/230);
+         var footGap:Number = roofY + 1 - (_container.y + footOffset);
+         // Place the bottom of the feet just inside the roof outline.
+         this.m_sprite.y += Math.max(0,footGap)*blend;
       }
 
       protected function onPigeonLand(param1:Event) : void

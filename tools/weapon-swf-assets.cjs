@@ -55,7 +55,7 @@ function writeMenuBuild(file,bytes){
  for(let attempt=0;attempt<5;attempt++)try{fs.writeFileSync(file,bytes);return;}catch(error){if(attempt===4||!['EBUSY','EPERM','UNKNOWN'].includes(error.code))throw error;Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,250);}
 }
 function patchMenuArtwork(file){
- const assets=[[1148,'background'],[1193,'homeowner'],[1237,'title']],map=new Map([...assets,[1235,'background-clear-sky']]),swf=decode(fs.readFileSync(file)),parts=[swf.body.subarray(0,swf.start)];const bitmapIds=new Map([[1148,33000],[1193,33002],[1237,33004],[1235,33006]]);let changed=0;
+ const assets=[[1148,'background'],[1193,'homeowner'],[1237,'title']],map=new Map([...assets,[1235,'background-animated']]),swf=decode(fs.readFileSync(file)),parts=[swf.body.subarray(0,swf.start)];const bitmapIds=new Map([[1148,33000],[1193,33002],[1237,33004],[1235,33006]]);let changed=0;
  for(const t of swf.list){const symbol=t.code===39?t.data.readUInt16LE(0):null;const name=map.get(symbol);if(!name){parts.push(t.raw);continue;}
   const png=fs.readFileSync('remaster/assets/main-menu/'+name+'-v1.png'),width=png.readUInt32BE(16),height=png.readUInt32BE(20),bitmapId=bitmapIds.get(symbol),shapeId=bitmapId+1;
   parts.push(tag(21,Buffer.concat([u16(bitmapId),png])),bitmapShape(shapeId,bitmapId,[0,width*20,0,height*20],width,height));
