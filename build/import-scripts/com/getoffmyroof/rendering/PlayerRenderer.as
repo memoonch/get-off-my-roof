@@ -53,7 +53,7 @@ package com.getoffmyroof.rendering
          this.m_spriteBitmap.x = -135*spriteScale;
          this.m_spriteBitmap.y = 20-240*spriteScale;
          this.m_sprite.addChild(this.m_spriteBitmap);
-         GameComponents.instance.getComponent("GameScreen").addChild(this.m_sprite);
+         GameComponents.instance.getComponent("GameScreen").playerArtLayer.addChild(this.m_sprite);
          PlayerRenderer.loadSpriteAssets();
          this.m_player.addEventListener(PlayerEvent.ATTACK,this.onPlayerAttack,false,0,true);
          this.m_player.addEventListener(PlayerEvent.DIE,this.onPlayerDie,false,0,true);

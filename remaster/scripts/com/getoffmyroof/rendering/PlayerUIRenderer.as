@@ -433,6 +433,74 @@ package com.getoffmyroof.rendering
          return makeHudSprite(6,size);
       }
 
+      private function createPortrait() : void
+      {
+         var frame:Sprite = this.plate(736,13,108,107);
+         var art:Sprite = new Sprite();
+         frame.addChild(art);
+         var clip:Sprite = new Sprite();
+         clip.graphics.beginFill(0);
+         clip.graphics.drawRoundRect(3,3,102,101,11);
+         clip.graphics.endFill();
+         frame.addChild(clip);
+         art.mask = clip;
+
+         var sky:Matrix = new Matrix();
+         sky.createGradientBox(146,146,0,-19,-23);
+         art.graphics.beginGradientFill(GradientType.RADIAL,[0x65E0FF,0x008BD9],[1,1],[0,255],sky);
+         art.graphics.drawRect(0,0,108,107);
+         art.graphics.endFill();
+         art.graphics.beginFill(0xB0F2FF,0.24);
+         for(var ray:int=0;ray<12;ray++)
+         {
+            var angle:Number = ray*Math.PI/6;
+            art.graphics.moveTo(54,52);
+            art.graphics.lineTo(54+86*Math.cos(angle),52+86*Math.sin(angle));
+            art.graphics.lineTo(54+86*Math.cos(angle+0.22),52+86*Math.sin(angle+0.22));
+            art.graphics.lineTo(54,52);
+         }
+         art.graphics.endFill();
+
+         art.graphics.lineStyle(2,0x294013);
+         art.graphics.beginFill(0x507921);
+         art.graphics.moveTo(10,107);
+         art.graphics.curveTo(12,82,41,82);
+         art.graphics.lineTo(67,82);
+         art.graphics.curveTo(96,82,98,107);
+         art.graphics.lineTo(10,107);
+         art.graphics.endFill();
+         art.graphics.moveTo(26,97);
+         art.graphics.lineTo(24,107);
+         art.graphics.moveTo(82,97);
+         art.graphics.lineTo(84,107);
+         this.fit(this.m_playerFace,art,10,6,88,86);
+
+         var foliage:Sprite = new Sprite();
+         art.addChild(foliage);
+         for(var corner:int=0;corner<4;corner++)
+         {
+            var right:Boolean = corner%2==1;
+            var bottom:Boolean = corner>=2;
+            var leaves:Sprite = new Sprite();
+            leaves.x=right?103:5;
+            leaves.y=bottom?102:5;
+            leaves.scaleX=right?-1:1;
+            leaves.scaleY=bottom?-1:1;
+            foliage.addChild(leaves);
+            leaves.graphics.lineStyle(1.3,0x365516);
+            leaves.graphics.beginFill(0x8DC43C);
+            leaves.graphics.moveTo(0,0);
+            leaves.graphics.curveTo(9,-2,16,7);
+            leaves.graphics.curveTo(7,11,0,0);
+            leaves.graphics.endFill();
+            leaves.graphics.beginFill(0x659C2B);
+            leaves.graphics.moveTo(0,0);
+            leaves.graphics.curveTo(10,7,6,16);
+            leaves.graphics.curveTo(-2,12,0,0);
+            leaves.graphics.endFill();
+         }
+      }
+
       private function createHud() : void
       {
          this.m_hud=new Sprite();this.m_hud.mouseEnabled=false;this.m_hud.mouseChildren=false;
@@ -453,8 +521,7 @@ package com.getoffmyroof.rendering
             this.label(counter,titles[i],25,1,95,14);
             this.m_statValues.push(this.label(counter,"0",25,20,95,20));
          }
-         this.plate(736,13,108,107);
-         this.fit(this.m_playerFace,this.m_hud,740,18,100,97);
+         this.createPortrait();
          this.plate(736,128,108,57);this.label(this.m_hud,"Health",736,131,108,15);
          for(var h:int=0;h<5;h++)this.m_hearts.push(this.makeStatusIcon(0,19,739+h*20,157));
          this.plate(736,193,108,67);this.label(this.m_hud,"WETNAPS",736,197,108,15);

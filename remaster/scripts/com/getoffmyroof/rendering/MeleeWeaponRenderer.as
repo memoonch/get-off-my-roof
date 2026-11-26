@@ -67,7 +67,7 @@ package com.getoffmyroof.rendering
             art.y = -2;
             this.m_remaster.addChild(art);
             this.m_remaster.visible = false;
-            GameComponents.instance.getComponent("GameScreen").addChild(this.m_remaster);
+            GameComponents.instance.getComponent("GameScreen").meleeArtLayer.addChild(this.m_remaster);
          }
       }
       

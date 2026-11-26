@@ -36,6 +36,7 @@ package com.getoffmyroof.screens
    import com.whatthefawk.utils.Input;
    import com.whatthefawk.utils.KeyCode;
    import flash.display.MovieClip;
+   import flash.display.Sprite;
    import flash.events.Event;
    import flash.events.MouseEvent;
    import flash.geom.Matrix;
@@ -88,6 +89,8 @@ package com.getoffmyroof.screens
       private var m_popupManager:PopupManager;
       
       private var m_player:Player;
+      public var playerArtLayer:Sprite;
+      public var meleeArtLayer:Sprite;
       
       public function GameScreen(param1:IScreenItem = null)
       {
@@ -115,6 +118,10 @@ package com.getoffmyroof.screens
          this.m_gameComponents.registerComponent("GameScreen",this);
          this.loadGameWorld();
          this.loadDisplayManager();
+         this.playerArtLayer = new Sprite();
+         this.meleeArtLayer = new Sprite();
+         addChild(this.meleeArtLayer);
+         addChild(this.playerArtLayer);
          this.loadPlayer();
          this.loadGameUI();
          this.loadGameLevel();
