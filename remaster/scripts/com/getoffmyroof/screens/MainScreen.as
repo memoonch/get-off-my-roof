@@ -352,8 +352,54 @@ package com.getoffmyroof.screens
          this.addMenuButton("ACHIEVEMENTS",2,235,60,this.onAchievementsClick);
          this.addMenuButton("ITEM SHOP",3,305,60,this.onItemShopClick);
          this.addMenuButton("OPTIONS",4,375,60,this.onOptionsClick);
+         this.addVersionBadge();
          this.loadButtonArtwork();
 
+      }
+
+      private function addVersionBadge() : void
+      {
+         var badge:Sprite = new Sprite();
+         badge.x = 12;
+         badge.y = 446;
+         badge.buttonMode = true;
+         badge.mouseChildren = false;
+         this.drawMenuPlate(badge,59,22,false);
+         this.menuText(badge,"v1.0",0,0,59,14);
+         this.menuLayer.addChild(badge);
+
+         var notes:Sprite = new Sprite();
+         notes.x = 12;
+         notes.y = 305;
+         notes.visible = false;
+         notes.mouseEnabled = false;
+         notes.mouseChildren = false;
+         this.drawMenuPlate(notes,236,132,false);
+         this.menuText(notes,"What's new in v1.0",10,9,216,17);
+         var highlights:Array = [
+            "Redesigned menus and HUD",
+            "New player and pigeon animations",
+            "Sharper weapon art and effects",
+            "Widescreen gameplay at 960 x 540"
+         ];
+         for(var i:int = 0; i < highlights.length; i++)
+         {
+            var line:TextField = this.menuText(notes,"- " + highlights[i],12,38 + i * 20,212,12);
+            var alignment:TextFormat = new TextFormat();
+            alignment.align = "left";
+            line.setTextFormat(alignment);
+         }
+         this.menuLayer.addChild(notes);
+         badge.addEventListener(MouseEvent.ROLL_OVER,function(event:MouseEvent):void
+         {
+            notes.visible = true;
+            drawMenuPlate(badge,59,22,false,1);
+         });
+         badge.addEventListener(MouseEvent.ROLL_OUT,function(event:MouseEvent):void
+         {
+            notes.visible = false;
+            drawMenuPlate(badge,59,22,false);
+         });
       }
 
       private function addRoofBird(x:Number,y:Number,sourceX:Number,sourceY:Number) : void

@@ -561,6 +561,22 @@
       "name": "boomerang",
       "height": 63,
       "frames": 1
+    },
+    {
+      "id": 965,
+      "name": "boss-rock",
+      "kind": "projectile",
+      "bounds": [
+        -26,
+        281,
+        -43,
+        229
+      ],
+      "frames": 1,
+      "width": 120,
+      "height": 106,
+      "raw": "runtime/965-boss-rock.argb",
+      "png": "runtime/965-boss-rock.png"
     }
   ]
 }

@@ -4,7 +4,12 @@ package com.getoffmyroof.preloader
    import com.getoffmyroof.engine.GameComponents;
    import com.getoffmyroof.ui.QuickMuteButton;
    import flash.display.MovieClip;
+   import flash.display.GradientType;
+   import flash.display.Sprite;
    import flash.events.Event;
+   import flash.geom.Matrix;
+   import flash.utils.getTimer;
+   import fog.as3.assets.LogoFly_LogoFlySprite;
    import fog.as3.FogDevAPI;
    
    [SWF(width="960", height="540", backgroundColor="#161b22", frameRate="30")]
@@ -12,6 +17,10 @@ package com.getoffmyroof.preloader
    {
       
       public var FogAPI:FogDevAPI;
+      private var loadingScreen:Sprite;
+      private var progressFill:Sprite;
+      private var startedAt:int;
+      private var previewDuration:Number;
       
       public function FogDevPreloader()
       {
@@ -39,16 +48,64 @@ package com.getoffmyroof.preloader
          removeEventListener(Event.ADDED_TO_STAGE,this.onAddedToStage);
          stage.scaleMode="showAll";
          stage.align="";
+         this.startedAt = getTimer();
+         this.previewDuration = Math.min(60,Number(loaderInfo.parameters.previewLoader) || 0);
+         this.showLoadingScreen();
          addEventListener(Event.ENTER_FRAME,this.startWhenLoaded,false,0,true);
+      }
+
+      private function showLoadingScreen() : void
+      {
+         this.loadingScreen = new Sprite();
+         var shade:Matrix = new Matrix();
+         shade.createGradientBox(960,540,0);
+         this.loadingScreen.graphics.beginGradientFill(GradientType.RADIAL,[0x263241,0x151B24],[1,1],[0,255],shade);
+         this.loadingScreen.graphics.drawRect(0,0,960,540);
+         this.loadingScreen.graphics.endFill();
+
+         var logo:Sprite = new LogoFly_LogoFlySprite();
+         var scale:Number = Math.min(376 / logo.width,221 / logo.height);
+         logo.scaleX = logo.scaleY = scale;
+         logo.x = (960 - logo.width) * 0.5;
+         logo.y = 129 + (221 - logo.height) * 0.5;
+         this.loadingScreen.addChild(logo);
+
+         this.loadingScreen.graphics.beginFill(0x111720);
+         this.loadingScreen.graphics.drawRoundRect(330,373,300,9,9);
+         this.loadingScreen.graphics.endFill();
+         this.loadingScreen.graphics.beginFill(0x4A5360);
+         this.loadingScreen.graphics.drawRoundRect(331,374,298,7,7);
+         this.loadingScreen.graphics.endFill();
+
+         this.progressFill = new Sprite();
+         this.progressFill.x = 331;
+         this.progressFill.y = 374;
+         shade.createGradientBox(298,7,0);
+         this.progressFill.graphics.beginGradientFill(GradientType.LINEAR,[0xE6A13E,0xFFE3A0],[1,1],[0,255],shade);
+         this.progressFill.graphics.drawRoundRect(0,0,298,7,7);
+         this.progressFill.graphics.endFill();
+         this.progressFill.scaleX = 0;
+         this.loadingScreen.addChild(this.progressFill);
+         addChild(this.loadingScreen);
       }
 
       private function startWhenLoaded(param1:Event) : void
       {
-         if(framesLoaded < totalFrames || loaderInfo.bytesLoaded < loaderInfo.bytesTotal)
+         var elapsed:Number = (getTimer() - this.startedAt) / 1000;
+         if(loaderInfo.bytesTotal > 0)
+         {
+            var progress:Number = Math.min(1,loaderInfo.bytesLoaded / loaderInfo.bytesTotal);
+            if(this.previewDuration > 0)progress = Math.min(progress,elapsed / this.previewDuration);
+            this.progressFill.scaleX = progress;
+         }
+         if(framesLoaded < totalFrames || loaderInfo.bytesLoaded < loaderInfo.bytesTotal || elapsed < this.previewDuration)
          {
             return;
          }
          removeEventListener(Event.ENTER_FRAME,this.startWhenLoaded);
+         removeChild(this.loadingScreen);
+         this.loadingScreen = null;
+         this.progressFill = null;
          // Keep the legacy API available for existing results/score code.
          // Its sponsor preloader is never started or displayed.
          this.FogAPI = new FogDevAPI({

@@ -41,7 +41,7 @@ package com.getoffmyroof.screens
       
       private var m_screenManager:ScreenManager;
       
-      private var m_debugLevels:Boolean = false;
+      private var m_debugLevels:Boolean = true; // Temporary all-level playtest access.
       
       private var m_buttonCols:int = 5;
       private var skin:Sprite;

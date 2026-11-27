@@ -119,7 +119,8 @@ package com.whatthefawk.particleEffects
          _loc2_.translate(-_canvas.x,-_canvas.y);
          var imageName:String = getQualifiedClassName(param1.image);
          var isDot:Boolean = imageName == "org.flintparticles.common.displayObjects::RadialDot";
-         var isVector:Boolean = isDot || imageName == "particle_pigeon_feather_1" || imageName == "particle_sparkle_1" || imageName == "com.getoffmyroof.assets::Assets_WATER_PARTICLE" || imageName == "com.getoffmyroof.assets::Assets_EXPLOSION_PARTICLE" || imageName == "com.getoffmyroof.assets::Assets_VINYL_RECORD_PARTICLE";
+         var isDroppingSplat:Boolean = param1.image is Sprite && DisplayObject(param1.image).name == com.whatthefawk.rendering.BitmapRenderer.DROPPING_SPLAT;
+         var isVector:Boolean = isDroppingSplat || isDot || imageName == "particle_pigeon_feather_1" || imageName == "particle_sparkle_1" || imageName == "com.getoffmyroof.assets::Assets_WATER_PARTICLE" || imageName == "com.getoffmyroof.assets::Assets_EXPLOSION_PARTICLE" || imageName == "com.getoffmyroof.assets::Assets_VINYL_RECORD_PARTICLE";
          if(isVector)
          {
             if(this.m_vectorLayer == null)
@@ -129,18 +130,19 @@ package com.whatthefawk.particleEffects
                this.m_vectorLayer.mouseChildren = false;
                this.m_vectorLayer.x = 106.6666667;
                this.m_vectorLayer.scrollRect = new Rectangle(0,0,_canvas.width,_canvas.height);
-               GameComponents.instance.getComponent("GameScreen").addChild(this.m_vectorLayer);
+               GameComponents.instance.getComponent("GameScreen").effectsArtLayer.addChild(this.m_vectorLayer);
             }
             // RadialDot appearance is defined by its original radius/color.
             var sourceDot:RadialDot = isDot ? param1.image as RadialDot : null;
-            var poolKey:String = isDot ? imageName + ":" + sourceDot.radius + ":" + sourceDot.color + ":" + sourceDot.blendMode : imageName;
+            var poolKey:String = isDot ? imageName + ":" + sourceDot.radius + ":" + sourceDot.color + ":" + sourceDot.blendMode : (isDroppingSplat ? com.whatthefawk.rendering.BitmapRenderer.DROPPING_SPLAT : imageName);
             if(this.m_vectorPools[poolKey] == null)this.m_vectorPools[poolKey] = [];
             var pool:Array = this.m_vectorPools[poolKey];
             var used:int = int(this.m_vectorUsed[poolKey]);
             var art:DisplayObject;
             if(used == pool.length)
             {
-               if(isDot)art = new RadialDot(sourceDot.radius,sourceDot.color,sourceDot.blendMode);
+               if(isDroppingSplat)art = com.whatthefawk.rendering.BitmapRenderer.createDroppingSplat();
+               else if(isDot)art = new RadialDot(sourceDot.radius,sourceDot.color,sourceDot.blendMode);
                else
                {
                   var artClass:Class = getDefinitionByName(imageName) as Class;

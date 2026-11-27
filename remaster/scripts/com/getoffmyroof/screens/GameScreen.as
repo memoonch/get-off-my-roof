@@ -91,6 +91,7 @@ package com.getoffmyroof.screens
       private var m_player:Player;
       public var playerArtLayer:Sprite;
       public var meleeArtLayer:Sprite;
+      public var effectsArtLayer:Sprite;
       
       public function GameScreen(param1:IScreenItem = null)
       {
@@ -122,6 +123,10 @@ package com.getoffmyroof.screens
          this.meleeArtLayer = new Sprite();
          addChild(this.meleeArtLayer);
          addChild(this.playerArtLayer);
+         this.effectsArtLayer = new Sprite();
+         this.effectsArtLayer.mouseEnabled = false;
+         this.effectsArtLayer.mouseChildren = false;
+         addChild(this.effectsArtLayer);
          this.loadPlayer();
          this.loadGameUI();
          this.loadGameLevel();
