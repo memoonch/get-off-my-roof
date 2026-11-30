@@ -433,6 +433,47 @@ package com.getoffmyroof.rendering
          return makeHudSprite(6,size);
       }
 
+      public static function makeRewardBadge(kind:String, size:Number) : Bitmap
+      {
+         var index:int = kind == "earned" ? 7 : kind == "locked" ? 8 : 9;
+         if(data[index] == null && loaders[index] == null)
+         {
+            loadImage(index,index == 7 ? "__ACHIEVEMENT_EARNED_BASE64__" : index == 8 ? "__ACHIEVEMENT_LOCKED_BASE64__" : "__LEVEL_MEDAL_BASE64__");
+         }
+         // Pre-filter the artwork at its native 960 x 540 display size.
+         var compact:int = index == 9 && size == 32 ? 13 : index + 3;
+         if(data[compact] == null && loaders[compact] == null)
+         {
+            var assets:Array = ["__ACHIEVEMENT_EARNED_COMPACT_BASE64__","__ACHIEVEMENT_LOCKED_COMPACT_BASE64__","__LEVEL_MEDAL_COMPACT_BASE64__","__LEVEL_MEDAL_HIGHLIGHT_BASE64__"];
+            loadImage(compact,assets[compact - 10]);
+         }
+         var badge:Bitmap = new Bitmap(null,"never",true);
+         var applyImage:Function = function(event:Event):void
+         {
+            var fullscreen:Boolean = badge.stage != null && badge.stage.displayState != "normal";
+            var image:BitmapData = fullscreen ? data[index] : data[compact];
+            if(image == null || badge.bitmapData == image)return;
+            badge.bitmapData = image;
+            badge.width = badge.height = size;
+         };
+         badge.addEventListener(Event.ENTER_FRAME,applyImage);
+         return badge;
+      }
+
+      public static function makeLevelLoadingArt() : Bitmap
+      {
+         var art:Bitmap = new Bitmap(data[14],"never",true);
+         if(data[14] == null)
+         {
+            if(loaders[14] == null)loadImage(14,"__LEVEL_LOADING_ART_BASE64__");
+            loaders[14].contentLoaderInfo.addEventListener(Event.COMPLETE,function(event:Event):void
+            {
+               art.bitmapData = data[14];
+            });
+         }
+         return art;
+      }
+
       private function createPortrait() : void
       {
          var frame:Sprite = this.plate(736,13,108,107);

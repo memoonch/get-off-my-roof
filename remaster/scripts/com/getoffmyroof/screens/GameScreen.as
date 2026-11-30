@@ -11,6 +11,8 @@ package com.getoffmyroof.screens
    import com.getoffmyroof.levels.GameLevelEvent;
    import com.getoffmyroof.levels.GameLevelManager;
    import com.getoffmyroof.popups.PopupManager;
+   import com.getoffmyroof.rendering.PigeonRenderer;
+   import com.getoffmyroof.rendering.PlayerUIRenderer;
    import com.getoffmyroof.rewards.LevelRewards;
    import com.getoffmyroof.rewards.RewardSystem;
    import com.getoffmyroof.rewards.RewardSystemEvent;
@@ -35,6 +37,8 @@ package com.getoffmyroof.screens
    import com.whatthefawk.utils.FPS;
    import com.whatthefawk.utils.Input;
    import com.whatthefawk.utils.KeyCode;
+   import flash.display.Bitmap;
+   import flash.display.GradientType;
    import flash.display.MovieClip;
    import flash.display.Sprite;
    import flash.events.Event;
@@ -43,6 +47,7 @@ package com.getoffmyroof.screens
    import flash.text.TextField;
    import flash.text.TextFormat;
    import flash.utils.getTimer;
+   import fog.as3.assets.LogoFly_LogoFlySprite;
    
    public class GameScreen extends AScreen
    {
@@ -79,6 +84,18 @@ package com.getoffmyroof.screens
       
       private var m_countdownAnimation:MovieClip;
       private var m_countdownFinished:Boolean = false;
+      private var levelLoading:Sprite;
+      private var levelLoadingArt:Bitmap;
+      private var levelLoadingFill:Sprite;
+      private var levelLoadingPercent:TextField;
+      private var levelAtlases:Array;
+      private var levelAtlasIndex:int;
+      private var levelLoadingStarted:int;
+      private var levelLoadingMinimum:int;
+      private var levelLoadingMilestones:Array;
+      private var levelLoadingStep:int;
+      private var levelLoadingNextStep:int;
+      private var levelLoadingPainted:Boolean;
       
       private var m_gameFactory:GameFactory;
       
@@ -283,6 +300,7 @@ package com.getoffmyroof.screens
       
       override public function dispose() : void
       {
+         this.clearLevelLoading();
          this.m_fps.dispose();
          this.m_fps = null;
          this.m_isPaused = true;
@@ -459,6 +477,11 @@ package com.getoffmyroof.screens
       {
          var _loc2_:int = 0;
          super.update(param1);
+         if(this.levelLoading != null)
+         {
+            this.updateLevelLoading();
+            return;
+         }
          this.m_pauseDelay -= param1;
          if(this.m_pauseDelay < 0)
          {
@@ -480,7 +503,145 @@ package com.getoffmyroof.screens
       {
          this.m_gameLevelManager.setGameWorld(this.m_gameWorld);
          this.m_gameLevelManager.loadSelectedGameLevel();
-         this.m_gameLevelManager.startLevelCountdown();
+         var xml:XML = this.m_gameLevelManager.getGameLevelXML(this.m_gameLevelManager.selectedLevel);
+         this.levelAtlases = ["regular"];
+         for each(var spawner:XML in xml..spawner)
+         {
+            var entity:String = String(spawner.@entity);
+            var kind:String = null;
+            if(entity == "BossRockyPigeon" || entity == "BossFatPigeon" || entity == "BossSoldierPigeon")kind = "boss";
+            else if(entity == "BossCrazyPigeon" || entity == "BossBomberPigeon")kind = "wideBoss";
+            if(kind != null && this.levelAtlases.indexOf(kind) < 0)this.levelAtlases.push(kind);
+         }
+         this.levelAtlasIndex = 0;
+         this.advanceReadyAtlases();
+         this.levelLoadingMinimum = this.levelAtlasIndex == this.levelAtlases.length ? 2000 : 0;
+         this.showLevelLoading();
+      }
+
+      private function showLevelLoading() : void
+      {
+         this.levelLoading = new Sprite();
+         this.levelLoading.graphics.beginFill(0x152539);
+         this.levelLoading.graphics.drawRect(0,0,854,480);
+         this.levelLoading.graphics.endFill();
+         this.levelLoadingArt = PlayerUIRenderer.makeLevelLoadingArt();
+         this.levelLoadingArt.scaleX = this.levelLoadingArt.scaleY = 480 / 540;
+         this.levelLoading.addChild(this.levelLoadingArt);
+
+         var logo:Sprite = new LogoFly_LogoFlySprite();
+         logo.scaleX = logo.scaleY = 268 / logo.width;
+         logo.x = 43;
+         logo.y = 81;
+         this.levelLoading.addChild(logo);
+
+         var controls:Sprite = new Sprite();
+         controls.x = 42;
+         controls.y = 395;
+         controls.graphics.beginFill(0x172334,0.94);
+         controls.graphics.drawRoundRect(0,0,770,54,19);
+         controls.graphics.endFill();
+         controls.graphics.beginFill(0x46566B);
+         controls.graphics.drawRoundRect(17,36,736,6,6);
+         controls.graphics.endFill();
+         this.levelLoading.addChild(controls);
+
+         var shade:Matrix = new Matrix();
+         shade.createGradientBox(736,6);
+         this.levelLoadingFill = new Sprite();
+         this.levelLoadingFill.x = 17;
+         this.levelLoadingFill.y = 36;
+         this.levelLoadingFill.graphics.beginGradientFill(GradientType.LINEAR,[0xDE943B,0xFFE3A2],[1,1],[0,255],shade);
+         this.levelLoadingFill.graphics.drawRoundRect(0,0,736,6,6);
+         this.levelLoadingFill.graphics.endFill();
+         controls.addChild(this.levelLoadingFill);
+         controls.addChild(this.levelLoadingText("Preparing level",17,280,"left"));
+         this.levelLoadingPercent = this.levelLoadingText("",650,103,"right");
+         controls.addChild(this.levelLoadingPercent);
+         this.levelLoadingStarted = getTimer();
+         this.levelLoadingMilestones = [12 + int(Math.random() * 17),38 + int(Math.random() * 19),66 + int(Math.random() * 23),100];
+         this.levelLoadingStep = 0;
+         this.levelLoadingNextStep = this.levelLoadingStarted + this.levelLoadingStepDelay();
+         this.setLevelLoadingProgress(0);
+         this.levelLoadingPainted = false;
+         addChild(this.levelLoading);
+      }
+
+      private function levelLoadingText(value:String, x:Number, width:Number, align:String) : TextField
+      {
+         var label:TextField = new TextField();
+         label.defaultTextFormat = new TextFormat("Roof HUD",15,0xFFF0D2,true,null,null,null,null,align);
+         label.embedFonts = true;
+         label.x = x;
+         label.y = 8;
+         label.width = width;
+         label.height = 25;
+         label.selectable = false;
+         label.mouseEnabled = false;
+         label.text = value;
+         return label;
+      }
+
+      private function advanceReadyAtlases() : void
+      {
+         while(this.levelAtlasIndex < this.levelAtlases.length && PigeonRenderer.isLevelAtlasSettled(this.levelAtlases[this.levelAtlasIndex]))
+         {
+            this.levelAtlasIndex++;
+         }
+      }
+
+      private function setLevelLoadingProgress(percentage:int) : void
+      {
+         this.levelLoadingFill.scaleX = percentage / 100;
+         this.levelLoadingPercent.text = percentage + "%";
+      }
+
+      private function levelLoadingStepDelay() : int
+      {
+         return this.levelLoadingMinimum > 0 ? 430 : 180;
+      }
+
+      private function updateLevelLoading() : void
+      {
+         if(!this.levelLoadingPainted)
+         {
+            if(this.levelLoadingArt.bitmapData == null && getTimer() - this.levelLoadingStarted < 250)return;
+            this.levelLoadingPainted = true;
+            return;
+         }
+         this.advanceReadyAtlases();
+         var now:int = getTimer();
+         if(this.levelLoadingStep < this.levelLoadingMilestones.length && now >= this.levelLoadingNextStep)
+         {
+            var target:int = this.levelLoadingMilestones[this.levelLoadingStep];
+            if(target <= 100 * this.levelAtlasIndex / this.levelAtlases.length)
+            {
+               this.setLevelLoadingProgress(target);
+               this.levelLoadingStep++;
+               this.levelLoadingNextStep = now + (target == 100 ? 120 : this.levelLoadingStepDelay());
+               return;
+            }
+         }
+         if(this.levelLoadingStep == this.levelLoadingMilestones.length)
+         {
+            if(now - this.levelLoadingStarted < this.levelLoadingMinimum || now < this.levelLoadingNextStep)return;
+            this.clearLevelLoading();
+            this.m_gameLevelManager.startLevelCountdown();
+            return;
+         }
+         if(this.levelAtlasIndex < this.levelAtlases.length)
+         {
+            PigeonRenderer.prepareLevelAtlas(this.levelAtlases[this.levelAtlasIndex]);
+         }
+      }
+
+      private function clearLevelLoading() : void
+      {
+         if(this.levelLoading != null && this.levelLoading.parent == this)removeChild(this.levelLoading);
+         this.levelLoading = null;
+         this.levelLoadingArt = null;
+         this.levelLoadingFill = null;
+         this.levelLoadingPercent = null;
       }
       
       public function onLevelCountdownStart(param1:Event) : void

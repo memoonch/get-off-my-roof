@@ -101,6 +101,23 @@ package com.getoffmyroof.rendering
          loadSpriteAssets();
       }
 
+      private static var failedAtlases:Object = {};
+
+      public static function prepareLevelAtlas(kind:String) : void
+      {
+         if(kind == "boss")loadBossSpriteAssets();
+         else if(kind == "wideBoss")loadWideBossSpriteAssets();
+         else loadSpriteAssets();
+      }
+
+      public static function isLevelAtlasSettled(kind:String) : Boolean
+      {
+         if(failedAtlases[kind])return true;
+         if(kind == "boss")return s_bossFrames != null;
+         if(kind == "wideBoss")return s_wideBossFrames != null;
+         return s_frames != null;
+      }
+
       public static function sharedFlightFrame(frame:int) : BitmapData
       {
          if(s_frames==null)return null;
@@ -138,6 +155,7 @@ package com.getoffmyroof.rendering
 
       private static function onSpriteAssetsError(param1:IOErrorEvent) : void
       {
+         failedAtlases.regular = true;
          trace("Pigeon sprite load failed: " + param1.text);
       }
 
@@ -189,6 +207,7 @@ package com.getoffmyroof.rendering
 
       private static function onBossSpriteAssetsError(param1:IOErrorEvent) : void
       {
+         failedAtlases.boss = true;
          trace("Boss sprite load failed: " + param1.text);
       }
 
@@ -239,6 +258,7 @@ package com.getoffmyroof.rendering
 
       private static function onWideBossSpriteAssetsError(param1:IOErrorEvent) : void
       {
+         failedAtlases.wideBoss = true;
          trace("Wide boss sprite load failed: " + param1.text);
       }
 

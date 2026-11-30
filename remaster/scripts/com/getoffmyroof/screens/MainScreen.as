@@ -21,6 +21,8 @@ package com.getoffmyroof.screens
    import flash.geom.Matrix;
    import flash.text.TextField;
    import flash.text.TextFormat;
+   import flash.net.URLRequest;
+   import flash.net.navigateToURL;
    import flash.utils.ByteArray;
    import flash.events.MouseEvent;
    import fog.as3.FogDevAPI;
@@ -193,7 +195,8 @@ package com.getoffmyroof.screens
          this.homeowner.rotation = 0.6*Math.sin(time*1.65)-2.4*reaction;
          this.homeowner.scaleY = 1+0.007*Math.sin(time*1.65);
          this.homeownerLids.visible = (time+1.1)%4.7<0.13;
-         this.nativeButtons[0].art.y = this.playHovered?13:16;
+         var playButton:Object = this.nativeButtons[0];
+         playButton.art.y = playButton.artY - (this.playHovered ? 3 : 0);
       }
       
       private function onAchievementsClick(param1:Event) : void
@@ -289,6 +292,7 @@ package com.getoffmyroof.screens
             for(var kind:int=0; kind<nativeButtons.length; kind++)
             {
                var art:Bitmap = nativeButtons[kind].art;
+               if(art == null)continue;
                var frame:BitmapData = new BitmapData(96,96,true,0);
                frame.copyPixels(atlas,new Rectangle(kind*96,0,96,96),new Point());
                art.bitmapData = frame;
@@ -310,17 +314,28 @@ package com.getoffmyroof.screens
       {
          var button:Sprite=new com.getoffmyroof.ui.GameButton();button.x=570;button.y=y;button.buttonMode=true;button.mouseChildren=false;
          this.drawMenuPlate(button,260,h,false,0,kind==0);this.menuLayer.addChild(button);
-         var art:Bitmap = new Bitmap(null,"auto",true);
-         art.x = kind==0?13:9;
-         art.y = kind==0?16:6.5;
-         button.addChild(art);
-         this.menuText(button,value,kind==0?73:53,kind==0?20:15,kind==0?177:203,kind==0?43:20);
+         var art:Bitmap = null;
+         if(kind == 5)
+         {
+            var gamepad:Sprite = this.makeMoreGamesIcon();
+            gamepad.x = 10;
+            gamepad.y = (h - 38) * 0.5;
+            button.addChild(gamepad);
+         }
+         else
+         {
+            art = new Bitmap(null,"auto",true);
+            art.x = kind==0?13:9;
+            art.y = (h - (kind==0?65:47)) * 0.5;
+            button.addChild(art);
+         }
+         this.menuText(button,value,kind==0?73:53,kind==0?(h-58)*0.5:(h-30)*0.5,kind==0?177:203,kind==0?43:20);
          var self:MainScreen=this;
          button.addEventListener(MouseEvent.ROLL_OVER,function(event:MouseEvent):void{if(kind==0)self.playHovered=true;self.drawMenuPlate(button,260,h,false,1,kind==0);});
          button.addEventListener(MouseEvent.ROLL_OUT,function(event:MouseEvent):void{if(kind==0)self.playHovered=false;self.drawMenuPlate(button,260,h,false,0,kind==0);});
          button.addEventListener(MouseEvent.MOUSE_DOWN,function(event:MouseEvent):void{self.drawMenuPlate(button,260,h,false,2,kind==0);});
          button.addEventListener(MouseEvent.MOUSE_UP,function(event:MouseEvent):void{self.drawMenuPlate(button,260,h,false,1,kind==0);});
-         button.addEventListener(MouseEvent.CLICK,handler,false,0,true);this.nativeButtons.push({button:button,handler:handler,art:art});
+         button.addEventListener(MouseEvent.CLICK,handler,false,0,true);this.nativeButtons.push({button:button,handler:handler,art:art,artY:art == null ? 0 : art.y});
       }
 
       private function addMenuCloud(x:Number,y:Number,scale:Number,range:Number,speed:Number,phase:Number) : void
@@ -347,14 +362,52 @@ package com.getoffmyroof.screens
          this.menuLayer.graphics.beginFill(0x3C3024,0.22);this.menuLayer.graphics.drawEllipse(106,465,145,10);this.menuLayer.graphics.endFill();
          this.addHomeowner();
          var panel:Sprite=new Sprite();panel.x=555;panel.y=12;this.drawMenuPlate(panel,290,456,true);this.menuLayer.addChild(panel);
-         this.addMenuButton("PLAY",0,46,98,this.onPlayGameClick);
-         this.addMenuButton("PLAYER SETUP",1,165,60,this.onPlayerSetupClick);
-         this.addMenuButton("ACHIEVEMENTS",2,235,60,this.onAchievementsClick);
-         this.addMenuButton("ITEM SHOP",3,305,60,this.onItemShopClick);
-         this.addMenuButton("OPTIONS",4,375,60,this.onOptionsClick);
+         this.addMenuButton("PLAY",0,31,79,this.onPlayGameClick);
+         this.addMenuButton("PLAYER SETUP",1,120,60,this.onPlayerSetupClick);
+         this.addMenuButton("ACHIEVEMENTS",2,187,60,this.onAchievementsClick);
+         this.addMenuButton("ITEM SHOP",3,254,60,this.onItemShopClick);
+         this.addMenuButton("OPTIONS",4,321,60,this.onOptionsClick);
+         this.addMenuButton("PLAY MORE GAMES",5,388,60,this.onMoreGamesClick);
          this.addVersionBadge();
          this.loadButtonArtwork();
 
+      }
+
+      private function onMoreGamesClick(event:MouseEvent) : void
+      {
+         navigateToURL(new URLRequest("https://www.freeonlinegames.com/?utm_source=games&utm_medium=get-Off-My-Roof"),"_blank");
+      }
+
+      private function makeMoreGamesIcon() : Sprite
+      {
+         var icon:Sprite = new Sprite();
+         var shade:Matrix = new Matrix();
+         shade.createGradientBox(43,30,Math.PI/2,0,5);
+         icon.graphics.lineStyle(2.2,0x573019);
+         icon.graphics.beginGradientFill(GradientType.LINEAR,[0xF8C673,0xC97839],[1,1],[0,255],shade);
+         icon.graphics.moveTo(12,6);
+         icon.graphics.curveTo(22,9,32,6);
+         icon.graphics.curveTo(40,4,42,15);
+         icon.graphics.curveTo(48,33,39,34);
+         icon.graphics.curveTo(34,35,29,27);
+         icon.graphics.lineTo(15,27);
+         icon.graphics.curveTo(9,35,4,33);
+         icon.graphics.curveTo(-2,31,2,17);
+         icon.graphics.curveTo(4,5,12,6);
+         icon.graphics.endFill();
+         icon.graphics.lineStyle();
+         icon.graphics.beginFill(0x533021);
+         icon.graphics.drawRoundRect(6,15,13,4,2);
+         icon.graphics.drawRoundRect(10.5,10.5,4,13,2);
+         icon.graphics.endFill();
+         icon.graphics.lineStyle(1,0x533021);
+         icon.graphics.beginFill(0xBC4B35);
+         icon.graphics.drawCircle(36,14,3.2);
+         icon.graphics.endFill();
+         icon.graphics.beginFill(0x80904C);
+         icon.graphics.drawCircle(30,21,3.2);
+         icon.graphics.endFill();
+         return icon;
       }
 
       private function addVersionBadge() : void

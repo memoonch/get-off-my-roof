@@ -224,23 +224,10 @@ package com.getoffmyroof.screens
       private function drawAchievement(row:Sprite,achievement:IAchievement) : void
       {
          var complete:Boolean=achievement.isComplete;
-         row.graphics.lineStyle(2,0x734723);
-         row.graphics.beginFill(complete?0xF5BF48:0xBDA78B);
-         row.graphics.drawCircle(34,29,19);
-         row.graphics.endFill();
-         if(complete)
-         {
-            row.graphics.lineStyle(3,0x496831);
-            row.graphics.moveTo(25,29);row.graphics.lineTo(31,35);row.graphics.lineTo(43,22);
-         }
-         else
-         {
-            row.graphics.lineStyle(2,0x653713);
-            row.graphics.drawRoundRect(30,20,8,13,7);
-            row.graphics.beginFill(0x653713);
-            row.graphics.drawRoundRect(26,28,16,12,4);
-            row.graphics.endFill();
-         }
+         var badge:flash.display.Bitmap = com.getoffmyroof.rendering.PlayerUIRenderer.makeRewardBadge(complete ? "earned" : "locked",40);
+         badge.x = 14;
+         badge.y = 9;
+         row.addChild(badge);
          pauseText(row,achievement.name,62,2,463,18,"left");
          var description:TextField=new TextField();
          description.defaultTextFormat=new TextFormat("Roof HUD",14,0x3C210E,true,null,null,null,null,"left");

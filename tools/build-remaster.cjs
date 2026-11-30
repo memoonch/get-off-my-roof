@@ -42,6 +42,21 @@ const bossSource=pigeonSource;
 fs.writeFileSync(bossSource,fs.readFileSync(bossSource,'utf8').replace('__BOSS_ATLAS_BASE64__',fs.readFileSync('remaster/assets/boss-soldier/combined-boss-atlas.png').toString('base64')));
 fs.writeFileSync(bossSource,fs.readFileSync(bossSource,'utf8').replace('__WIDE_BOSS_ATLAS_BASE64__',fs.readFileSync('remaster/assets/boss-bomber/combined-wide-boss-atlas.png').toString('base64')));
 const hudSource=importRoot+'/com/getoffmyroof/rendering/PlayerUIRenderer.as';
+const rewardBadgeAssets = [
+  ['__ACHIEVEMENT_EARNED_BASE64__','achievement-earned-v1.png'],
+  ['__ACHIEVEMENT_LOCKED_BASE64__','achievement-locked-v1.png'],
+  ['__LEVEL_MEDAL_BASE64__','level-medal-v1.png'],
+  ['__ACHIEVEMENT_EARNED_COMPACT_BASE64__','achievement-earned-45-v1.png'],
+  ['__ACHIEVEMENT_LOCKED_COMPACT_BASE64__','achievement-locked-45-v1.png'],
+  ['__LEVEL_MEDAL_COMPACT_BASE64__','level-medal-32-v1.png'],
+  ['__LEVEL_MEDAL_HIGHLIGHT_BASE64__','level-medal-36-v1.png']
+];
+let hudScript=fs.readFileSync(hudSource,'utf8');
+hudScript=hudScript.replace('__LEVEL_LOADING_ART_BASE64__',fs.readFileSync('remaster/assets/hud/level-loading-v1.jpg').toString('base64'));
+for(const [token,name] of rewardBadgeAssets) {
+  hudScript=hudScript.replace(token,fs.readFileSync('remaster/assets/hud/'+name).toString('base64'));
+}
+fs.writeFileSync(hudSource,hudScript);
 fs.writeFileSync(hudSource,fs.readFileSync(hudSource,'utf8').replace('__POINTS_COIN_BASE64__',fs.readFileSync('remaster/assets/hud/points-coin.png').toString('base64')));
 fs.writeFileSync(hudSource,fs.readFileSync(hudSource,'utf8').replace('__HUD_HEART_BASE64__',fs.readFileSync('remaster/assets/hud/heart-v1.png').toString('base64')).replace('__HUD_WETNAP_BASE64__',fs.readFileSync('remaster/assets/hud/wetnap-v1.png').toString('base64')).replace('__HUD_HEART_SMALL_BASE64__',fs.readFileSync('remaster/assets/hud/heart-small-v1.png').toString('base64')).replace('__HUD_WETNAP_SMALL_BASE64__',fs.readFileSync('remaster/assets/hud/wetnap-small-v1.png').toString('base64')));
 fs.writeFileSync(hudSource,fs.readFileSync(hudSource,'utf8').replace('__HUD_ICONS_BASE64__',fs.readFileSync('remaster/assets/hud/icons/hud-icons-128-v1.png').toString('base64')).replace('__HUD_ICONS_SMALL_BASE64__',fs.readFileSync('remaster/assets/hud/icons/hud-icons-32-v1.png').toString('base64')));

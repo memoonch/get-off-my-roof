@@ -38,11 +38,21 @@ package com.whatthefawk.rendering
             this.attachRemasterArt(rock);
             return;
          }
-         if(param1.type == "PooProjectile" || param1.type == "PooHomingProjectile")
+         if(param1.type == "PooProjectile" || param1.type == "PooHomingProjectile" || param1.type == "PooBombProjectile")
          {
             var drop:Sprite = this.createDroppingArt();
             _viewBoxWidth = param4.sprite.width;
             _viewBoxHeight = param4.sprite.height;
+            if(param1.type == "PooBombProjectile")
+            {
+               drop.width = _viewBoxWidth;
+               drop.height = _viewBoxHeight;
+               var dropBounds:flash.geom.Rectangle = drop.getBounds(drop);
+               drop.x = -_viewBoxWidth * 0.5 - dropBounds.x * drop.scaleX;
+               drop.y = -_viewBoxHeight * 0.5 - dropBounds.y * drop.scaleY;
+               this.attachRemasterArt(drop);
+               return;
+            }
             drop.x = -_viewBoxWidth * 0.5;
             drop.y = -_viewBoxHeight * 0.5;
             this.attachRemasterArt(drop);

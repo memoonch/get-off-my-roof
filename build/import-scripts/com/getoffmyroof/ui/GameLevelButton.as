@@ -6,6 +6,7 @@ package com.getoffmyroof.ui
    import flash.events.MouseEvent;
    import flash.geom.Matrix;
    import flash.geom.Rectangle;
+   import flash.filters.ColorMatrixFilter;
    import flash.geom.ColorTransform;
    import flash.text.TextField;
    
@@ -180,9 +181,25 @@ package com.getoffmyroof.ui
          }
          else if(this.m_medal!=LevelRewards.NO_MEDAL)
          {
-            var medal:Sprite=new Sprite();medal.x=107;medal.y=82;medal.graphics.lineStyle(1.2,0x653713);medal.graphics.beginFill(0xCB6335);medal.graphics.moveTo(-8,0);medal.graphics.lineTo(-11,15);medal.graphics.lineTo(-3,11);medal.graphics.lineTo(3,16);medal.graphics.lineTo(9,1);medal.graphics.endFill();
-            medal.graphics.beginFill(this.m_medal==LevelRewards.BRONZE_MEDAL?0xCE9559:this.m_medal==LevelRewards.SILVER_MEDAL?0xC4CFD2:0xF6C343);medal.graphics.drawCircle(0,0,12);medal.graphics.endFill();
-            var star:Sprite=com.getoffmyroof.rendering.PlayerUIRenderer.makeHudSprite(2,this.m_medal==LevelRewards.GOLD_STAR_MEDAL?22:16);star.x=this.m_medal==LevelRewards.GOLD_STAR_MEDAL?-11:-8;star.y=star.x;medal.addChild(star);addChild(medal);
+            var highlighted:Boolean = this.m_medal == LevelRewards.GOLD_STAR_MEDAL;
+            var size:Number = highlighted ? 32 : 28;
+            var medal:flash.display.Bitmap = com.getoffmyroof.rendering.PlayerUIRenderer.makeRewardBadge("medal",size);
+            medal.x = 107 - size * 0.5;
+            medal.y = 97 - size;
+            if(this.m_medal == LevelRewards.SILVER_MEDAL)
+            {
+               medal.filters = [new ColorMatrixFilter([
+                  0.31,0.57,0.12,0,5,
+                  0.31,0.57,0.12,0,11,
+                  0.31,0.57,0.12,0,20,
+                  0,0,0,1,0
+               ])];
+            }
+            else if(this.m_medal == LevelRewards.BRONZE_MEDAL)
+            {
+               medal.transform.colorTransform = new ColorTransform(0.76,0.63,0.58,1,15,8,9);
+            }
+            addChild(medal);
          }
       }
       override protected function onRollOver(event:MouseEvent) : void {if(isEnabled){_audioManager.play("ButtonRollover");this.drawSkin(1);}}

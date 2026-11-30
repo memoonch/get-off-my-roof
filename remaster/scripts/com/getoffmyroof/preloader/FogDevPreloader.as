@@ -8,6 +8,8 @@ package com.getoffmyroof.preloader
    import flash.display.Sprite;
    import flash.events.Event;
    import flash.geom.Matrix;
+   import flash.text.TextField;
+   import flash.text.TextFormat;
    import flash.utils.getTimer;
    import fog.as3.assets.LogoFly_LogoFlySprite;
    import fog.as3.FogDevAPI;
@@ -19,6 +21,7 @@ package com.getoffmyroof.preloader
       public var FogAPI:FogDevAPI;
       private var loadingScreen:Sprite;
       private var progressFill:Sprite;
+      private var progressLabel:TextField;
       private var startedAt:int;
       private var previewDuration:Number;
       
@@ -86,6 +89,16 @@ package com.getoffmyroof.preloader
          this.progressFill.graphics.endFill();
          this.progressFill.scaleX = 0;
          this.loadingScreen.addChild(this.progressFill);
+         this.progressLabel = new TextField();
+         this.progressLabel.defaultTextFormat = new TextFormat("_sans",16,0xFFE3A0,true,null,null,null,null,"center");
+         this.progressLabel.x = 330;
+         this.progressLabel.y = 391;
+         this.progressLabel.width = 300;
+         this.progressLabel.height = 26;
+         this.progressLabel.selectable = false;
+         this.progressLabel.mouseEnabled = false;
+         this.progressLabel.text = "0%";
+         this.loadingScreen.addChild(this.progressLabel);
          addChild(this.loadingScreen);
       }
 
@@ -97,6 +110,8 @@ package com.getoffmyroof.preloader
             var progress:Number = Math.min(1,loaderInfo.bytesLoaded / loaderInfo.bytesTotal);
             if(this.previewDuration > 0)progress = Math.min(progress,elapsed / this.previewDuration);
             this.progressFill.scaleX = progress;
+            var percentage:String = Math.floor(progress * 100) + "%";
+            if(this.progressLabel.text != percentage)this.progressLabel.text = percentage;
          }
          if(framesLoaded < totalFrames || loaderInfo.bytesLoaded < loaderInfo.bytesTotal || elapsed < this.previewDuration)
          {
@@ -106,6 +121,7 @@ package com.getoffmyroof.preloader
          removeChild(this.loadingScreen);
          this.loadingScreen = null;
          this.progressFill = null;
+         this.progressLabel = null;
          // Keep the legacy API available for existing results/score code.
          // Its sponsor preloader is never started or displayed.
          this.FogAPI = new FogDevAPI({
