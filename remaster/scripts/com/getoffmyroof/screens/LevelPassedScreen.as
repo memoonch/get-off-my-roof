@@ -114,20 +114,20 @@ package com.getoffmyroof.screens
          this.buildResults(_loc3_);
       }
 
-      private function resultText(parent:Sprite,value:String,px:Number,py:Number,w:Number,size:int) : TextField
+      private function resultText(parent:Sprite,value:String,px:Number,py:Number,w:Number,size:int,color:uint=0x3C210E) : TextField
       {
          var text:TextField=new TextField();
-         text.defaultTextFormat=new TextFormat("Roof HUD",size,0x3C210E,true,null,null,null,null,"center");
+         text.defaultTextFormat=new TextFormat("Roof HUD",size,color,true,null,null,null,null,"center");
          text.embedFonts=true;text.antiAliasType="advanced";text.gridFitType="pixel";
          text.x=px;text.y=py;text.width=w;text.height=size+12;text.text=value;
          text.selectable=false;text.mouseEnabled=false;parent.addChild(text);return text;
       }
 
-      private function resultPlate(panel:Sprite,w:Number,h:Number,wood:Boolean=false,state:int=0) : void
+      private function resultPlate(panel:Sprite,w:Number,h:Number,wood:Boolean=false,state:int=0,primary:Boolean=false) : void
       {
          var matrix:Matrix=new Matrix();matrix.createGradientBox(w,h,Math.PI/2);
-         panel.graphics.clear();panel.graphics.lineStyle(2.5,0x653713);
-         var colors:Array=wood?[0xEEA64F,0xBE712B]:state==1?[0xFFFAE9,0xFFE3A1]:state==2?[0xE9BC78,0xF6D399]:[0xFFF1D4,0xF6D29A];
+         panel.graphics.clear();panel.graphics.lineStyle(2.5,primary?0x355C1B:0x653713);
+         var colors:Array=primary ? (state==2 ? [0x426F21,0x426F21] : [0x83BC45,0x528B29]) : wood?[0xEEA64F,0xBE712B]:state==1?[0xFFFAE9,0xFFE3A1]:state==2?[0xE9BC78,0xF6D399]:[0xFFF1D4,0xF6D29A];
          panel.graphics.beginGradientFill("linear",colors,[1,1],[0,255],matrix);
          panel.graphics.drawRoundRect(0,0,w,h,20);panel.graphics.endFill();
       }
@@ -135,14 +135,14 @@ package com.getoffmyroof.screens
       private function resultButton(parent:Sprite,title:String,px:Number,py:Number,w:Number,h:Number,handler:Function,primary:Boolean=false) : void
       {
          var button:Sprite=new GameButton();button.x=px;button.y=py;parent.addChild(button);
-         this.resultPlate(button,w,h,primary);this.resultText(button,title,0,(h-28)/2,w,primary?24:18);
+         this.resultPlate(button,w,h,false,0,primary);this.resultText(button,title,0,(h-28)/2,w,primary?24:18,primary?0xFFF4DF:0x3C210E);
          var self:LevelPassedScreen=this;
-         button.addEventListener(MouseEvent.ROLL_OVER,function(e:MouseEvent):void{self.resultPlate(button,w,h,primary,1);});
-         button.addEventListener(MouseEvent.ROLL_OUT,function(e:MouseEvent):void{self.resultPlate(button,w,h,primary);});
-         button.addEventListener(MouseEvent.MOUSE_DOWN,function(e:MouseEvent):void{self.resultPlate(button,w,h,false,2);});
-         button.addEventListener(MouseEvent.MOUSE_UP,function(e:MouseEvent):void{self.resultPlate(button,w,h,primary,1);});
+         button.addEventListener(MouseEvent.ROLL_OVER,function(e:MouseEvent):void{self.resultPlate(button,w,h,false,1,primary);});
+         button.addEventListener(MouseEvent.ROLL_OUT,function(e:MouseEvent):void{self.resultPlate(button,w,h,false,0,primary);});
+         button.addEventListener(MouseEvent.MOUSE_DOWN,function(e:MouseEvent):void{self.resultPlate(button,w,h,false,2,primary);});
+         button.addEventListener(MouseEvent.MOUSE_UP,function(e:MouseEvent):void{self.resultPlate(button,w,h,false,1,primary);});
          button.addEventListener(MouseEvent.CLICK,handler,false,0,true);
-         if(primary){nextPulse=new Sprite();nextPulse.mouseEnabled=false;nextPulse.graphics.lineStyle(2.5,0xB4771E);nextPulse.graphics.drawRoundRect(0,0,w,h,22);nextPulse.alpha=0;button.addChild(nextPulse);}
+         if(primary){nextPulse=new Sprite();nextPulse.mouseEnabled=false;nextPulse.graphics.lineStyle(2.5,0xA7D36C);nextPulse.graphics.drawRoundRect(0,0,w,h,22);nextPulse.alpha=0;button.addChild(nextPulse);}
          this.reveal(button,primary?0.65:0.8+(py-353)*0.003);
       }
 

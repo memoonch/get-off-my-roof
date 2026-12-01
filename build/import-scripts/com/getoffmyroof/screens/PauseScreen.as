@@ -51,17 +51,17 @@ package com.getoffmyroof.screens
          this.buildPause();
       }
 
-      private function pauseText(parent:Sprite,value:String,px:Number,py:Number,w:Number,size:int) : void
+      private function pauseText(parent:Sprite,value:String,px:Number,py:Number,w:Number,size:int,color:uint=0x3C210E) : void
       {
-         var text:TextField=new TextField();text.defaultTextFormat=new TextFormat("Roof HUD",size,0x3C210E,true,null,null,null,null,"center");
+         var text:TextField=new TextField();text.defaultTextFormat=new TextFormat("Roof HUD",size,color,true,null,null,null,null,"center");
          text.embedFonts=true;text.antiAliasType="advanced";text.gridFitType="pixel";text.x=px;text.y=py;text.width=w;text.height=size+12;text.text=value;text.selectable=false;text.mouseEnabled=false;parent.addChild(text);
       }
 
-      private function pausePlate(panel:Sprite,w:Number,h:Number,wood:Boolean=false,state:int=0) : void
+      private function pausePlate(panel:Sprite,w:Number,h:Number,wood:Boolean=false,state:int=0,primary:Boolean=false) : void
       {
          var matrix:Matrix=new Matrix();matrix.createGradientBox(w,h,Math.PI/2);
-         panel.graphics.clear();panel.graphics.lineStyle(2.5,0x653713);
-         panel.graphics.beginGradientFill("linear",state==2?[0xE8AD47,0xF4C975]:state==1?[0xFFF6BD,0xF9C548]:wood?[0xEEA64F,0xBE712B]:[0xFFF1D4,0xF6D29A],[1,1],[0,255],matrix);
+         panel.graphics.clear();panel.graphics.lineStyle(2.5,primary?0x194E78:0x653713);
+         panel.graphics.beginGradientFill("linear",primary ? (state==2 ? [0x205E8C,0x205E8C] : [0x4DA9D8,0x2675AA]) : state==2?[0xE8AD47,0xF4C975]:state==1?[0xFFF6BD,0xF9C548]:wood?[0xEEA64F,0xBE712B]:[0xFFF1D4,0xF6D29A],[1,1],[0,255],matrix);
          panel.graphics.drawRoundRect(0,0,w,h,22);panel.graphics.endFill();
       }
 
@@ -69,7 +69,7 @@ package com.getoffmyroof.screens
       {
          TweenMax.killTweensOf(button);button.alpha=1;
          var scale:Number=state==1?1.04:state==2?0.98:1;
-         this.pausePlate(button,w,h,primary,state);
+         this.pausePlate(button,w,h,false,state,primary);
          button.filters=state==1?[new DropShadowFilter(4,90,0x61300F,0.4,5,5,1)]:[];
          TweenMax.to(button,0.14,{"scaleX":scale,"scaleY":scale,"x":px-w*(scale-1)/2,"y":py-h*(scale-1)/2+(state==2?1:0),"ease":Quad.easeOut});
       }
@@ -78,7 +78,7 @@ package com.getoffmyroof.screens
       {
          var button:Sprite=new GameButton();button.x=px;button.y=py;pausePanel.addChild(button);
          GameButton(button).feedbackEnabled=false;
-         this.pausePlate(button,w,h,primary);this.pauseText(button,title,0,(h-28)/2,w,primary?25:18);
+         this.pausePlate(button,w,h,false,0,primary);this.pauseText(button,title,0,(h-28)/2,w,primary?25:18,primary?0xFFF4DF:0x3C210E);
          var self:PauseScreen=this;
          button.addEventListener(MouseEvent.ROLL_OVER,function(e:MouseEvent):void{self.buttonFeedback(button,px,py,w,h,primary,1);});
          button.addEventListener(MouseEvent.ROLL_OUT,function(e:MouseEvent):void{self.buttonFeedback(button,px,py,w,h,primary,0);});
